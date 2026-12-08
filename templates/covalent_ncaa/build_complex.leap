@@ -1,12 +1,14 @@
 # LEaP: protein + peptide with a non-canonical residue (XAA) whose side chain is covalently bonded to a
 # protein Cys; ff19SB for every residue, including XAA (Scenario 2, §3.1.1 p.35-36), in OPC water.
 # README step 9. Run: tleap -f build_complex.leap   (§14.7 p.280)
-# Needs XAA.lib (make_lib.leap), XAA.frcmod, XAA_link.frcmod and frcmod.ff19SB_XAA (parametrize_ncaa.sh).
+# Needs XAA.lib (make_lib.leap), XAA.frcmod, XAA_link.frcmod and frcmod.ff19SB_XAA (parametrize_ncaa.sh),
+# and XAA_link_angle.frcmod.
 
 source leaprc.protein.ff19SB         # protein force field first (§3.1.1 p.34-36)
 loadOff XAA.lib                      # residue library, C-alpha type XC (§3.1.1 p.36; §14.6.27 p.270)
 loadAmberParams XAA.frcmod           # parmchk2: missing terms of the residue (§16.1.2 p.330; §14.6.25 p.270)
 loadAmberParams XAA_link.frcmod      # parmchk2 on the capped model: terms across the XAA-Cys link (README step 6)
+loadAmberParams XAA_link_angle.frcmod   # [choice] value for the C-CT-S angle parmchk2 left as an ATTN zero; loaded later, so it wins (README)
 loadAmberParams frcmod.ff19SB_XAA    # LEU CMAP applied to residues named XAA; after the residue frcmod, as in §3.1.1 p.36
 source leaprc.water.opc              # water after the protein force field (§3 p.33)
 
@@ -26,8 +28,11 @@ check complex                        # a long SG-CE bond here means wrong residu
 
 # [choice] truncated octahedron, 12 A from the solute to the box edge; solvateBox for a cuboid box (§14.6.42 p.276)
 solvateOct complex OPCBOX 12.0
-# [choice] neutralize: ion1 must be opposite in charge to the unit, so use Cl- if the complex is positive (§14.6.6 p.263)
+# neutralize: ion1 must be opposite in charge to the unit (§14.6.6 p.263). Both lines stay so that either sign is
+# neutralized; the one whose ion has the unit's sign only warns "can't neutralize" (a neutral unit gives this
+# warning once too: its charge is a rounding remainder such as 2.22045e-16, AmberTools 26.0 test build).
 addIonsRand complex Na+ 0
+addIonsRand complex Cl- 0
 # [choice] salt: ion counts for the target concentration; the manual points to Refs. 449 (SLTCAP) and 450 (§14.6.6 p.263)
 addIonsRand complex Na+ 30 Cl- 30
 saveAmberParm complex complex_solv.parm7 complex_solv.rst7    # (§14.6.35 p.272); check it with check_ncaa.parmed

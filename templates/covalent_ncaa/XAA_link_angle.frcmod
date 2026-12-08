@@ -1,0 +1,14 @@
+XAA-Cys link angle CD-CE-SG (C-CT-S): parmchk2 finds no analog and writes zeros marked ATTN (not in the manual)
+MASS
+
+BOND
+
+ANGLE
+C -CT-S    63.120     109.820    [choice] gaff2.dat c -c3-ss (AmberTools 26.0); parm19.dat CT-CT-S is 50.0 114.70
+
+DIHE
+
+IMPROPER
+
+NONBON
+

@@ -1,5 +1,5 @@
-# LEaP: protein-ligand complex in OPC water, plus the dry complex, receptor and ligand
-# topologies that MMPBSA.py needs. Run: tleap -f protein_ligand.leap   (§14.7 p.280)
+# LEaP: protein-ligand complex in OPC water. Run: tleap -f protein_ligand.leap   (§14.7 p.280)
+# The dry complex, receptor and ligand topologies for MMPBSA.py come from ante-MMPBSA.py afterwards (end of file).
 # '#' starts a comment; LEaP ignores comments after commands (§14.7 p.280).
 # Pattern from the manual's MMPBSA example (§40.2.1 p.951), with the recommended
 # force fields: ff19SB + OPC + GAFF2 (§3 p.33; ff19SB with OPC: §3.1.1 p.34).
@@ -21,21 +21,26 @@ receptor = loadPdb receptor.pdb
 complex = combine { receptor LIG } # keep ligand residues contiguous so MMPBSA.py can guess the masks (§40.2.1 p.951)
 check complex                      # (§14.6.13 p.265)
 
-# [choice] GB radii, written into every topology saved below (§14.6.40 p.274):
+# [choice] GB radii, written into the topology saved below and kept by ante-MMPBSA.py (§14.6.40 p.274):
 #   mbondi2 for igb=2 or 5 (as in templates/mmpbsa/mmpbsa_gb_pb.in), bondi for igb=7, mbondi3 for igb=8, mbondi (default) for igb=1
 set default PBRadii mbondi2
 
-# Dry topologies from the same script, so charges, force field and radii match (§40.2.1 p.951)
-saveAmberParm LIG ligand.parm7 ligand.rst7
-saveAmberParm receptor receptor.parm7 receptor.rst7
-saveAmberParm complex complex.parm7 complex.rst7
+# No dry topologies here. The manual's LEaP route saves them at this point (§40.2.1 p.951), but in the AmberTools
+# 26.0 test LEaP wrote 6 receptor impropers with another atom order than in the complex, and MMPBSA.py printed
+# "INCONSISTENCIES EXIST WITHIN INTERNAL POTENTIAL" (results "generally useless", §40.3.5 p.963). Topologies
+# stripped from complex_solv.parm7 by ante-MMPBSA.py (end of file) gave none.
 
 # [choice] truncated octahedron, 12 A from the solute to the box edge; solvateBox for a cuboid box (§14.6.42 p.276)
 solvateOct complex OPCBOX 12.0
-# [choice] neutralize: ion1 must be opposite in charge to the unit, so use Cl- if the complex is positive (§14.6.6 p.263)
+# neutralize: ion1 must be opposite in charge to the unit (§14.6.6 p.263). Both lines stay so that either sign is
+# neutralized; the one whose ion has the unit's sign only warns "can't neutralize".
 addIonsRand complex Na+ 0
+addIonsRand complex Cl- 0
 # [choice] salt: ion counts for the target concentration; the manual points to Refs. 449 (SLTCAP) and 450 (§14.6.6 p.263)
 addIonsRand complex Na+ 30 Cl- 30
 saveAmberParm complex complex_solv.parm7 complex_solv.rst7    # MD topology; HMR, if used, comes after this (templates/hmr/)
 savePdb complex complex_solv.pdb   # (§14.6.38 p.273)
+# Then, outside LEaP, the dry topologies for MMPBSA.py (§40.2.2 p.951-952):
+#   ante-MMPBSA.py -p complex_solv.parm7 -c complex.parm7 -r receptor.parm7 -l ligand.parm7 \
+#                  -s ':WAT,Na+,Cl-' -n ':LIG' --radii=mbondi2
 quit

@@ -32,6 +32,9 @@ source leaprc.water.opc            # after the solute force fields (§3 p.33-34)
 sys = loadPdb na.pdb
 check sys                          # (§14.6.13 p.265)
 solvateOct sys OPCBOX 12.0         # [choice] (§14.6.42 p.276)
+# [choice] Mg2+ that the PDB does not have: addIonsRand needs solvent, so it goes after solvateOct (§14.6.6 p.263).
+#   Or, before solvateOct, "addIons sys MG 2" places them by the electrostatic potential next to the solute (§14.6.5 p.262).
+# addIonsRand sys MG 2
 # neutralize: random placement (§14.6.6 p.263); addIons instead puts the first cations between the phosphates (§14.6.5 p.262)
 addIonsRand sys Na+ 0
 # [choice] salt: ion counts for the target concentration; the manual points to Refs. 449 (SLTCAP) and 450 (§14.6.6 p.263)

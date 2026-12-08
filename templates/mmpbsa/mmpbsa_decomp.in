@@ -2,6 +2,8 @@ Per-residue decomposition with MM/GBSA (MMPBSA.py; decomposition requires sander
 # [choice] frames (§40.3.1 p.953-954)
 # [choice] strip_mask: solvent and ions to strip from the -sp trajectory; use the residue names in your topology.
 #   The manual prints the default as ":WAT:CL:CIO:CS:IB:K:LI:MG:NA:RB" (§40.3.1 p.954).
+# -cp/-rp/-lp: dry topologies made by ante-MMPBSA.py from the solvated topology (§40.2.2 p.951-952), not saved
+#   separately in LEaP: that gave an internal-potential inconsistency warning in the AmberTools 26.0 test (templates/README.md)
 &general
   startframe=1, endframe=10000, interval=50,
   verbose=1, keep_files=0,
@@ -12,8 +14,9 @@ Per-residue decomposition with MM/GBSA (MMPBSA.py; decomposition requires sander
   igb=5, saltcon=0.150,
 /
 # idecomp has no default and must be given: 1 or 2 per-residue, 3 or 4 pairwise (§40.3.1 p.957)
-# [choice] print_res: residues of the complex topology to print, e.g. the binding site (§40.3.1 p.957)
+# [choice] print_res: residues of the complex topology to print (default: all), e.g. print_res="40-80, 163" for a
+#   binding site; every number must exist in the complex topology, or MMPBSA.py stops (§40.3.1 p.957)
 # [choice] dec_verbose 0-3, default 0 (§40.3.1 p.957)
 &decomp
-  idecomp=1, print_res="1-300", dec_verbose=0,
+  idecomp=1, dec_verbose=0,
 /

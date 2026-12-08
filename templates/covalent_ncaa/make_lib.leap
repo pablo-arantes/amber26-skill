@@ -14,7 +14,8 @@ set XAA.1 connect1 XAA.1.C
 set XAA.1 connect2 XAA.1.CE         # third link atom: the atom bonded to the Cys SG; in amino acids connect2 is the S-S atom (§14.6.40 p.275)
 
 desc XAA                            # expect "Head atom: ... N" and "Tail atom: ... C" (§14.6.20 p.266)
-check XAA                           # integer total charge; missing ff19SB parameters of the free residue (§14.6.13 p.265)
+# No "check XAA" here: it would report the XC terms that ff19SB lacks for this side chain (XC-CT-N in the example),
+# which parmchk2 supplies in the next step. build_complex.leap checks the whole system (§14.6.13 p.265).
 
 saveOff XAA XAA.lib                 # library for build_complex.leap (§14.6.37 p.273)
 saveMol2 XAA XAA_xc.mol2 1          # 1 = Amber atom types (XC included), input for parmchk2 (§14.6.36 p.273)

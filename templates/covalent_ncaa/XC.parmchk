@@ -1,0 +1,10 @@
+# parmchk2 -atc file for ff19SB residues (parametrize_ncaa.sh, step 6). Not in the manual.
+# parmchk2's own type file, $AMBERHOME/dat/antechamber/PARMCHK.DAT, has no entry for the ff19SB C-alpha
+# type XC, so parmchk2 stops with "Atom type of XC does not exist in PARMCHK.DAT" and writes nothing.
+# This entry makes XC equivalent to CT, the way PARMCHK.DAT itself lists 2C, 3C and C8; parm19.dat's XC
+# terms are copies of CT terms ("was CT-..." in its comments). Format copied from PARMCHK.DAT of
+# AmberTools 26.0; the manual lists -atc only as "additional atom type corresponding score file"
+# (§16.1.2 p.330).
+PARM    XC      0               0       12.01   0       6
+EQUA    CT
+EQUA    c3
