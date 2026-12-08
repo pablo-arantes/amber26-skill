@@ -75,7 +75,7 @@ the one for the right program, namelist and feature.
 
 ### 3. Build inputs from the templates
 
-`templates/README.md` lists them: tleap (protein-ligand with MMPBSA.py topologies, nucleic acids,
+`templates/README.md` lists them: tleap (protein-ligand, then ante-MMPBSA.py topologies, nucleic acids,
 membranes), a peptide with a non-canonical residue covalently bound to a protein (charges, library,
 frcmod files, CMAP and the LEaP build in `templates/covalent_ncaa/`), ParmEd HMR, minimization,
 heating, NPT equilibration, production (2 fs, 4 fs HMR, membrane), GaMD dual boost, LiGaMD_Dual,
@@ -184,9 +184,13 @@ them when you use them.
   the `bar_*` options are deprecated (§27.1.9 p.574); GPU TI options `gti_*` (§27.1.7).
 - MMPBSA.py (§40.3.1): igb 1, 2, 5, 7, 8 or 66 (default 66); `idecomp` has no default and needs
   sander; `#` comments only at the start of a line; commas between variables; a name may be
-  shortened to any unique prefix of at least 4 characters (p.953). Build all topologies in one
-  LEaP script with the same charges, force field and PBRadii (§40.2.1 p.951): mbondi2 for igb 2
-  or 5, bondi for 7, mbondi3 for 8, mbondi for 1 (§14.6.40 p.274). The printed `strip_mask`
+  shortened to any unique prefix of at least 4 characters (p.953). All topologies need the same
+  charges, force field and PBRadii (§40.2.1 p.951): mbondi2 for igb 2 or 5, bondi for 7, mbondi3
+  for 8, mbondi for 1 (§14.6.40 p.274). Make the dry complex, receptor and ligand topologies with
+  ante-MMPBSA.py from the solvated one (§40.2.2 p.951-952), not with separate `saveAmberParm`
+  calls: in the AmberTools 26.0 test LEaP ordered some receptor improper atoms differently from
+  the complex, which gives "INCONSISTENCIES EXIST WITHIN INTERNAL POTENTIAL" (results "generally
+  useless", §40.3.5 p.963; the ordering issue is not in the manual). The printed `strip_mask`
   default (":WAT:CL:CIO:CS:IB:K:LI:MG:NA:RB", p.954) lists CL and NA: set strip_mask to the
   residue names in the topology.
 

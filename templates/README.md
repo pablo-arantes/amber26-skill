@@ -21,7 +21,7 @@ Reference Manual (`§section p.page`, PDF page of Amber26.pdf), so each value ca
 
 | File | What it is | Engine |
 |---|---|---|
-| `tleap/protein_ligand.leap` | ff19SB + OPC + GAFF2 complex; also writes the dry complex, receptor and ligand topologies for MMPBSA.py | tleap |
+| `tleap/protein_ligand.leap` | ff19SB + OPC + GAFF2 complex; the dry MMPBSA.py topologies then come from ante-MMPBSA.py (command at the end of the file) | tleap |
 | `tleap/nucleic_acid.leap` | DNA (OL24) or RNA (OL3), optionally with protein, in the load order the AmberTools 26 files need; Li/Merz Mg2+ options (12-6, 12-6-4) | tleap |
 | `tleap/check_topology.parmed` | ParmEd checks of a nucleic_acid.leap build: ff19SB alpha-carbon type, OL24 DG chi, ff19SB sulfur LJ, Mg2+ parameters (prints only) | parmed |
 | `tleap/membrane.leap` | packmol-memgen command lines plus the by-hand LIPID21 LEaP step | packmol-memgen, tleap |
@@ -55,19 +55,22 @@ pmemd.cuda -O -i 03_equil_npt.in -o 03_equil.out -p complex_solv.parm7 -c 02_hea
 pmemd.cuda -O -i 04_prod_npt.in -o prod.out -p complex_solv.parm7 -c 03_equil.rst7 \
            -r prod.rst7 -x prod.nc                                              # or gamd_dual.in
 cpptraj -i strip_autoimage.cpptraj                                              # §38.2.1 p.726
+ante-MMPBSA.py -p complex_solv.parm7 -c complex.parm7 -r receptor.parm7 -l ligand.parm7 \
+               -s ':WAT,Na+,Cl-' -n ':LIG' --radii=mbondi2                   # §40.2.2 p.951-952
 MMPBSA.py -O -i mmpbsa_gb_pb.in -sp complex_solv.parm7 -cp complex.parm7 \
           -rp receptor.parm7 -lp ligand.parm7 -y prod.nc                        # §40.3.2 p.960
 ```
 
-With HMR, use `system.hmr.parm7` (the ParmEd output) as `-p` and as `-sp`. The manual asks that the
-MMPBSA.py topologies have the same charges, force field and PBRadii (§40.2.1 p.951); it says nothing
-about masses. To get dry topologies from the HMR topology itself, use ante-MMPBSA.py with the same
-radii (§40.2.2 p.951-952):
+The dry topologies come from ante-MMPBSA.py, not from separate `saveAmberParm` calls in LEaP (the
+manual's §40.2.1 route). In the AmberTools 26.0 test (T4 lysozyme + benzene), the LEaP-saved receptor
+had 6 impropers with another atom order than the complex, and MMPBSA.py printed "INCONSISTENCIES EXIST
+WITHIN INTERNAL POTENTIAL" (DIHED 0.0087 +- 0.0435 kcal/mol; the manual calls such results generally
+useless, §40.3.5 p.963). ante-MMPBSA.py topologies, which are stripped from the solvated one, gave no
+warning. This is not in the manual.
 
-```
-ante-MMPBSA.py -p system.hmr.parm7 -c complex.parm7 -r receptor.parm7 -l ligand.parm7 \
-               -s ':WAT,Na+,Cl-' -n ':LIG' --radii=mbondi2
-```
+With HMR, use `system.hmr.parm7` (the ParmEd output) as `-p` of pmemd, of ante-MMPBSA.py and as `-sp`
+of MMPBSA.py. The manual asks that the MMPBSA.py topologies have the same charges, force field and
+PBRadii (§40.2.1 p.951); it says nothing about masses.
 
 ## Points the manual makes that the templates rely on
 
