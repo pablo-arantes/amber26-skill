@@ -1,0 +1,33 @@
+# tleap.in -- protein + 20-bp B-DNA duplex + 2 crystallographic Mg2+
+#   ff19SB (protein) / OL21 (DNA) / OPC water
+#   truncated octahedron, 12 A buffer; neutralize with Na+, then NaCl to 150 mM
+#
+# The NSALT placeholder on the second addIonsRand line is the number of NaCl
+# pairs for 150 mM. build.sh fills it in. By hand:
+#   NSALT = round(0.150 * Nwat / 55.5)
+# where Nwat = every water in the box after solvateOct (crystal + added).
+
+source leaprc.protein.ff19SB
+source leaprc.DNA.OL21
+source leaprc.water.opc        # OPC water plus its Na+/Cl- (and a 12-6 Mg2+) set
+
+# Mg2+: Li/Merz 12-6-4 parameters fitted for OPC. Must come AFTER
+# leaprc.water.opc so they replace its 12-6 Mg2+ entry. This file holds only
+# the 12-6 half of the model; the r^-4 (C4) half is added afterwards with
+# ParmEd (add1264.parmed). Never simulate the prmtop written below directly.
+loadAmberParams frcmod.ions234lm_1264_opc
+
+complex = loadPdb complex_amber.pdb     # pdb4amber output, crystal waters kept
+
+check complex
+charge complex
+
+solvateOct complex OPCBOX 12.0
+
+addIonsRand complex Na+ 0                        # neutralize
+addIonsRand complex Na+ @NSALT@ Cl- @NSALT@      # NaCl to 150 mM
+
+charge complex                                   # must be 0.000 now
+saveAmberParm complex complex_solv_noC4.parm7 complex_solv.rst7
+savePdb complex complex_solv.pdb
+quit

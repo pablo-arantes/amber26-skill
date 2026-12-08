@@ -1,0 +1,40 @@
+# LEaP: protein (chain A, PDB 22-331) + 14-residue peptide (chain B, free charged termini) whose residue 9, KAQ
+# (N6-acryloyl-L-lysine after thia-Michael addition), is bonded through C3 to SG of Cys145. ff19SB for every residue,
+# KAQ included (Scenario 2, §3.1.1 p.35-36), OPC water (ff19SB with OPC: §3.1.1 p.34), neutralized.
+# Run: tleap -f build_complex.leap > build_complex.log   (§14.7 p.280)
+# Needs KAQ.lib, KAQ.frcmod, KAQ_link.frcmod, frcmod.ff19SB_KAQ (parametrize_kaq.sh fit) and complex_amber.pdb
+# (parametrize_kaq.sh pdb).
+
+source leaprc.protein.ff19SB            # protein force field first (§3 p.33; §3.1.1 p.34-36)
+loadOff KAQ.lib                         # KAQ: C-alpha type XC, head N, tail C, connect2 C3 (§3.1.1 p.36; §14.6.27 p.270)
+loadAmberParams KAQ.frcmod              # parmchk2: KAQ terms missing from parm19.dat + frcmod.ff19SB (§16.1.2 p.330; §14.6.25 p.270)
+loadAmberParams KAQ_link.frcmod         # parmchk2 on the capped model: KAQ terms next to the sulfur
+# loadAmberParams KAQ_attn.frcmod       # only if parmchk2 left "ATTN, need revision" lines: your values, loaded after them
+loadAmberParams frcmod.ff19SB_KAQ       # LEU CMAP for residues named KAQ; after the residue frcmod, as in §3.1.1 p.36
+source leaprc.water.opc                 # water after the protein force field (§3 p.33); also loads ion parameters for OPC
+
+# complex_amber.pdb: chain A, TER, chain B, TER (§13.3 p.239); Cys145 named CYX (§13.2 p.238); no hydrogens, LEaP
+# builds them, including the peptide's NH3+ and COO- termini (§14.6.29 p.271, §14.4.2 p.260); no CONECT records
+complex = loadPdb complex_amber.pdb     # residues numbered 1..N in file order, whatever the PDB numbers (§14.6.29 p.271)
+
+# The thioether bond. Both atoms in one UNIT, LEaP residue numbers (§14.6.11 p.264; §13.3 p.239):
+#   Cys145 -> 145 - 22 + 1 = 124;  peptide residue 9 -> 310 + 9 = 319   ("parametrize_kaq.sh pdb" prints and checks both)
+bond complex.124.SG complex.319.C3
+# [choice] protein disulfides: one line per pair that "parametrize_kaq.sh pdb" prints (it renames both residues CYX)
+# bond complex.i.SG complex.j.SG
+
+check complex                           # a long SG-C3 bond means wrong numbers; also missing parameters and total charge (§14.6.13 p.265)
+
+# [choice] truncated octahedron, 12 A from the solute to the box edge; solvateBox for a cuboid box (§14.6.42 p.276).
+# AmberTools 2026 fixed the octahedron clearance, so boxes are larger than with earlier versions (§14.6.42 p.277).
+solvateOct complex OPCBOX 12.0
+# Neutralize: ion1 must be opposite in charge to the unit (§14.6.6 p.263). Both lines stay so that either sign is
+# neutralized; the one whose ion has the unit's sign only warns "can't neutralize".
+addIonsRand complex Na+ 0
+addIonsRand complex Cl- 0
+# [choice] salt on top of neutralization (ion numbers for a concentration: Refs. 449, 450 of the manual, §14.6.6 p.263);
+# e.g. 0.15 M is about 0.0027 x the number of water molecules for each ion (general estimate, not the manual)
+# addIonsRand complex Na+ 40 Cl- 40
+saveAmberParm complex complex_solv.parm7 complex_solv.rst7   # (§14.6.35 p.272); then check_kaq.parmed
+savePdb complex complex_solv.pdb        # LEaP numbering, to check the link and the masks (§14.6.38 p.273)
+quit

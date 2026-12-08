@@ -1,0 +1,59 @@
+{
+  "expectations": [
+    {
+      "text": "The mdin sets igamd=3 (dual boost on the total potential energy and the dihedral energy).",
+      "passed": true,
+      "evidence": "gamd_1.mdin: 'igamd = 3'."
+    },
+    {
+      "text": "The mdin uses dt=0.004 together with SHAKE on bonds to hydrogen (ntc=2 and ntf=2).",
+      "passed": true,
+      "evidence": "gamd_1.mdin: 'dt = 0.004' with 'ntc = 2, ntf = 2'."
+    },
+    {
+      "text": "ntave is set to about four times the atom count (roughly 368,000 for 92,000 atoms; any value from 300,000 to 400,000 passes), not left at the 50,000 default.",
+      "passed": false,
+      "evidence": "gamd_1.mdin: 'ntave = 500000' (about 5.4 x the atom count), outside 300,000-400,000; the answer never relates ntave to the atom count."
+    },
+    {
+      "text": "ntcmdprep, ntcmd, ntebprep and nteb are each an exact multiple of the ntave value the mdin uses.",
+      "passed": true,
+      "evidence": "ntcmdprep=500000, ntcmd=2500000, ntebprep=500000, nteb=12500000 are all multiples of 500000."
+    },
+    {
+      "text": "nstlim minus (ntcmd + nteb) is 125,000,000 steps, i.e. 500 ns of production at 4 fs.",
+      "passed": true,
+      "evidence": "nstlim=140000000; 140,000,000 - (2,500,000 + 12,500,000) = 125,000,000."
+    },
+    {
+      "text": "Temperature control is actually on: ntt is not 0, and if ntt=3 then gamma_ln is greater than 0 (ntt=3 with gamma_ln=0 means no thermostat).",
+      "passed": true,
+      "evidence": "gamd_1.mdin: 'ntt = 3, temp0 = 300.0, gamma_ln = 1.0'."
+    },
+    {
+      "text": "Velocities are read consistently: irest=1 is paired with ntx=5 (or irest=0 with ntx=1); never irest=1 with ntx=1.",
+      "passed": true,
+      "evidence": "gamd_1.mdin: 'irest = 1, ntx = 5'."
+    },
+    {
+      "text": "The restart advice uses irest_gamd=1 and names the gamd-restart.dat file written after the GaMD equilibration stage.",
+      "passed": true,
+      "evidence": "answer.md: 'Set irest_gamd = 1 ... rebuilds E and k0 from the statistics in ./gamd-restart.dat'."
+    },
+    {
+      "text": "The run command uses pmemd.cuda with -p complex_solv.hmr.parm7 and -c equil.rst7.",
+      "passed": true,
+      "evidence": "answer.md: 'pmemd.cuda -O -i gamd_1.mdin -p complex_solv.hmr.parm7 -c equil.rst7 ...'."
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 1,
+    "total": 9,
+    "pass_rate": 0.89
+  },
+  "timing": {
+    "executor_duration_seconds": 1028.9,
+    "total_duration_seconds": 1028.9
+  }
+}

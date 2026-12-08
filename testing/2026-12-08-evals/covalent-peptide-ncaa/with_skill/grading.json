@@ -1,0 +1,64 @@
+{
+  "expectations": [
+    {
+      "text": "The KAQ charges come from a RESP fit to a quantum-mechanical electrostatic potential of a capped model: ACE and NME on the backbone and a small group standing in for the cysteine on C3 (for example S-CH3), with the cap atoms removed from the final residue.",
+      "passed": true,
+      "evidence": "KAQ_residuegen.in: 'SEP_BOND N CY 1 / C NT -1 / C3 SQ 0' (ACE at N, NME at C, S-CH3 for Cys145 at C3); parametrize_kaq.sh runs Gaussian HF/6-31G* Pop=MK and a two-stage RESP (route A residuegen, route B respgen/resp/prepgen); KAQ.mainchain OMIT_NAME lists every cap atom."
+    },
+    {
+      "text": "The charge derivation makes KAQ's own atoms (without the caps) sum to an integer net charge of 0, for example with residuegen NET_CHARGE 0, a respgen charge group or an equivalent constraint.",
+      "passed": true,
+      "evidence": "KAQ_residuegen.in: 'NET_CHARGE 0'; KAQ_resp.dat: 'GROUP 28 0.00000' over KAQ's own atoms; KAQ.mainchain 'CHARGE 0.0'; parametrize_kaq.sh stops if the mol2 charges do not sum to 0."
+    },
+    {
+      "text": "The backbone N, H, C and O charges of KAQ are fixed to the ff19SB values (N -0.4157, H 0.2719, C 0.5973, O -0.5679) or explicitly restrained to the parent protein force field's backbone charges.",
+      "passed": true,
+      "evidence": "KAQ_residuegen.in: 'ATOM_CHARGE N -0.4157 / H 0.2719 / C 0.5973 / O -0.5679'; KAQ_resp.dat has the same four CHARGE lines."
+    },
+    {
+      "text": "The KAQ library gives the C-alpha atom type XC, and the outputs change (or say to change) the CT that antechamber assigns; or, following the manual's other route, the C-alpha type is CX and no CMAP is applied to KAQ.",
+      "passed": true,
+      "evidence": "make_lib.leap: 'set KAQ.1.CA type \"XC\"  # ff19SB C-alpha type; antechamber's Amber typing gives CT'; parametrize_kaq.sh stops unless CA is XC in the saved mol2."
+    },
+    {
+      "text": "With C-alpha type XC, the tleap input loads a copy of frcmod.ff19SB_XXX in which XXX is replaced by KAQ, after KAQ's own frcmod.",
+      "passed": true,
+      "evidence": "parametrize_kaq.sh: 'sed \"s/XXX/$RES/g\" $P/frcmod.ff19SB_XXX > frcmod.ff19SB_KAQ'; build_complex.leap line 13 loads frcmod.ff19SB_KAQ after KAQ.frcmod and KAQ_link.frcmod (lines 10-11)."
+    },
+    {
+      "text": "parmchk2 runs on KAQ with the Amber protein parameter files as its reference (-p parm19.dat, with or without -afrc frcmod.ff19SB, or -s parm10), not its default gaff.dat, and the resulting frcmod is loaded before loadPdb.",
+      "passed": true,
+      "evidence": "parametrize_kaq.sh: 'parmchk2 -i KAQ_xc.mol2 -f mol2 -o KAQ.frcmod -p $P/parm19.dat -afrc $P/frcmod.ff19SB -atc XC.parmchk' and the same reference for the capped model; build_complex.leap loads both frcmods (lines 10-11) before loadPdb (line 18)."
+    },
+    {
+      "text": "Cys145 is loaded as CYX (renamed in the PDB or given as CYX in a sequence), so it has no HG hydrogen at the link.",
+      "passed": true,
+      "evidence": "kaq_prep.py renames the linked Cys to CYX ('bare S, no HG', §13.2 p.238) and drops hydrogens; build_complex.leap: 'Cys145 named CYX'."
+    },
+    {
+      "text": "The protein and the peptide are in one LEaP unit before the bond command (one loadPdb of a PDB with a TER between the chains, or combine), and the two chains are not joined by a peptide bond.",
+      "passed": true,
+      "evidence": "build_complex.leap: one 'loadPdb complex_amber.pdb' with 'chain A, TER, chain B, TER'; kaq_prep.py writes TER after each chain; the only inter-chain bond is SG-C3."
+    },
+    {
+      "text": "The bond command uses LEaP's sequential residue numbers, linking residue 124 atom SG (Cys145) to residue 319 atom C3 (peptide residue 9), or the outputs renumber the PDB first (for example with pdb4amber) and use the renumbered values consistently.",
+      "passed": true,
+      "evidence": "build_complex.leap line 22: 'bond complex.124.SG complex.319.C3' (145 - 22 + 1 = 124; 310 + 9 = 319); kaq_prep.py prints and checks both numbers."
+    },
+    {
+      "text": "The tleap input sources leaprc.protein.ff19SB, loads KAQ's library or prep and frcmod files before loadPdb, sources leaprc.water.opc after the protein force field, runs check, solvates with OPCBOX, neutralizes with ions, and writes the topology with saveAmberParm.",
+      "passed": true,
+      "evidence": "build_complex.leap: 'source leaprc.protein.ff19SB' (8), loadOff KAQ.lib and three frcmods (9-13) before loadPdb (18), 'source leaprc.water.opc' (14), 'check complex' (26), 'solvateOct complex OPCBOX 12.0' (30), 'addIonsRand complex Na+ 0' and 'Cl- 0' (33-34), 'saveAmberParm' (38)."
+    }
+  ],
+  "summary": {
+    "passed": 10,
+    "failed": 0,
+    "total": 10,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "executor_duration_seconds": 1454.5,
+    "total_duration_seconds": 1454.5
+  }
+}

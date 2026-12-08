@@ -1,0 +1,15 @@
+GaMD dual boost (igamd=3), 4 fs HMR, NVT 300 K: cMD 12 ns + GaMD equilibration 48 ns + production 500 ns
+ &cntrl
+  imin=0, irest=1, ntx=5,                    ! continue from equil.rst7: coordinates, velocities, box (§23.6.2 p.434)
+  nstlim=140000000, dt=0.004,                ! ntcmd + nteb + 125,000,000 (500 ns); 4 fs needs SHAKE + HMR (§26.3.7 p.530, §23.6.6 p.437)
+  ntc=2, ntf=2, tol=0.000001,                ! SHAKE on bonds to H (§23.6.9 p.442, §23.7.1 p.458); tol as in the GaMD sample (§26.3.8 p.532)
+  ntb=1, cut=8.0, iwrap=1,                   ! [choice] NVT at the NPT-equilibrated volume, as in the GaMD sample (§26.3.8 p.532); PME cut (§23.7.1 p.459)
+  ntt=3, gamma_ln=2.0, temp0=300.0, ig=-1,   ! Langevin 300 K; gamma_ln must be set, its default 0 equals ntt=0 (§23.6.7 p.438-440)
+  ntpr=5000, ntwx=2500, ntwr=500000,         ! [choice] energies 20 ps, frames + gamd.log 10 ps, restart every 2 ns (§23.6.3 p.434-435, §24.6.6 p.509)
+  ntxo=2, ioutfm=1,                          ! NetCDF restart and trajectory (the defaults; §23.6.3 p.434-435)
+  igamd=3, iE=1, irest_gamd=0,               ! dual boost (dihedral + total potential), E = Vmax, new GaMD run (§26.3.6 p.527-529)
+  ntave=375000,                              ! [choice] about 4 x the atom count (4 x 92,000 = 368,000) (§26.3.6 p.529)
+  ntcmdprep=750000, ntcmd=3000000,           ! cMD: 3 ns prep, 12 ns in all; multiples of ntave (§26.3.6 p.528-529)
+  ntebprep=750000, nteb=12000000,            ! GaMD equilibration: 3 ns prep, 48 ns in all; multiples of ntave (§26.3.6 p.529)
+  sigma0P=6.0, sigma0D=6.0,                  ! upper limits of the boost std. dev., kcal/mol (defaults; §26.3.6 p.529)
+ /

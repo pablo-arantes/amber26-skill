@@ -1,0 +1,16 @@
+MM-GBSA (igb 5, OBC2) and MM-PBSA at 150 mM, per-residue decomposition (idecomp 2), last 100 ns every 100 ps
+&general
+  startframe=10001, endframe=20000, interval=10,
+  strip_mask=":WAT,Na+,Cl-",
+  netcdf=1, verbose=2,
+/
+&gb
+  igb=5, saltcon=0.150,
+/
+&pb
+  istrng=0.150, radiopt=0, inp=2,
+  indi=1.0, exdi=80.0, fillratio=4.0, scale=2.0,
+/
+&decomp
+  idecomp=2, dec_verbose=1,
+/

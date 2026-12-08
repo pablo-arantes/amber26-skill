@@ -1,0 +1,22 @@
+# LEaP: turn the residuegen/prepgen residue KAQ into an ff19SB residue library (Scenario 2, §3.1.1 p.35-36).
+# Run by parametrize_kaq.sh fit: tleap -f make_lib.leap > make_lib.log   (§14.7 p.280)
+# The script deletes an old KAQ.lib first: saveOff adds to an existing file (§14.6.37 p.273).
+
+source leaprc.protein.ff19SB        # ff19SB atom types and parameters (§3.1.1 p.34-36)
+loadAmberPrep KAQ.prepin            # creates the UNIT KAQ (§14.6.26 p.270)
+
+set KAQ.1.CA type "XC"              # ff19SB C-alpha type; antechamber's Amber typing gives CT (§3.1.1 p.35-36; set: §14.6.40 p.275)
+set KAQ head KAQ.1.N                # loadPdb joins the tail of one residue to the head of the next (§14.6.40 p.276; §14.6.29 p.271)
+set KAQ tail KAQ.1.C
+set KAQ.1 connect0 KAQ.1.N          # first and second link atoms of the residue (§14.6.40 p.275)
+set KAQ.1 connect1 KAQ.1.C
+set KAQ.1 connect2 KAQ.1.C3         # third link atom: C3, bonded to SG of Cys145; in amino acids connect2 is the S-S atom (§14.6.40 p.275)
+
+desc KAQ                            # expect "Head atom: ... N" and "Tail atom: ... C" (§14.6.20 p.266)
+desc KAQ.1                          # connect atoms 0, 1, 2 = N, C, C3 and the atom list (§14.6.20 p.267)
+# No "check KAQ" here: it would report the XC terms that ff19SB lacks for this side chain (XC-CT-CT, for example),
+# which parmchk2 supplies in the next step. build_complex.leap checks the whole system (§14.6.13 p.265).
+
+saveOff KAQ KAQ.lib                 # library for build_complex.leap (§14.6.37 p.273)
+saveMol2 KAQ KAQ_xc.mol2 1          # 1 = Amber atom types (XC included), input for parmchk2 (§14.6.36 p.273)
+quit

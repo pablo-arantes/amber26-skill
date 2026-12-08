@@ -1,0 +1,24 @@
+# ParmEd: checks of the topology from build_complex.leap (prints only; changes nothing).
+# Run: parmed -p complex_solv.parm7 -i check_kaq.parmed    (§15.2.1 p.296)
+#
+# 1. KAQ atoms (§15.2.2.44 p.316): CA has type XC (§3.1.1 p.35-36); types and charges as in KAQ.lib.
+printDetails :KAQ
+# 2. Net charge of KAQ (§15.2.2.35 p.313): 0.0.
+netCharge :KAQ
+# 3. The thioether bond (§15.2.2.43 p.316): exactly one bond, KAQ@C3 to SG of residue 124 (Cys145, now CYX).
+printBonds :KAQ@C3 :CYX@SG
+# 4. Angles and dihedrals across the link (§15.2.2.42 p.316, §15.2.2.45 p.316): C2-C3-SG, C3-SG-CB and the dihedrals
+#    about C3-SG and SG-CB need real parameters, no zero force constant left from an "ATTN" line.
+printAngles :KAQ@C2 :KAQ@C3 :CYX@SG
+printAngles :KAQ@C3 :CYX@SG :CYX@CB
+printDihedrals :KAQ :KAQ@C3 :CYX@SG :CYX
+printDihedrals :KAQ@C3 :CYX@SG :CYX@CB :CYX
+# 5. Dihedrals through the C-alpha (§15.2.2.45 p.316): the phi (C-N-CA-C) and psi (N-CA-C-N) terms have zero
+#    barriers or are absent, because ff19SB uses the CMAP for them (§3.1.1 p.35).
+printDihedrals :KAQ@CA
+# 6. CMAP terms (§15.2.2.47 p.316; flag format: ambermd.org/FileFormats.php): one row holds the atom number of
+#    KAQ@CA (from 1.) as its third atom, which shows that frcmod.ff19SB_KAQ was applied.
+printInfo CMAP_INDEX
+# 7. Total charge after neutralization (§15.2.2.35 p.313): 0.0.
+netCharge
+quit

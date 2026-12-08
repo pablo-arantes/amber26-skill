@@ -1,0 +1,56 @@
+# LEaP: protein + 20-bp B-DNA duplex + 2 crystallographic Mg2+ (residue MG) in OPC water,
+# truncated octahedron with a 12 A buffer, Na+ to neutralize, then 150 mM NaCl.
+# Run: tleap -f build_complex.leap      (§14.7 p.280; messages also go to leap.log, §14.5 p.260)
+# '#' starts a comment; LEaP ignores comments after commands (§14.7 p.280).
+#
+# Force fields: a protein with a nucleic acid may only use ff19SB with DNA.OL24 (or OL21) (§3 p.33, note 1);
+# ff19SB is strongly recommended with OPC (§3.1.1 p.34).
+# Load order. The manual's sample preamble sources ff19SB first (§3 p.33). In the AmberTools 26.0 files (not
+# in the manual) leaprc.DNA.OL24 starts with "source oldff/leaprc.ff14SB", which reloads the ff14SB amino-acid
+# templates, and loadOff overwrites existing units (§14.6.27 p.270): so OL24 goes first and ff19SB second.
+# parm19.dat (loaded by ff19SB) also redefines OL24 DNA chi torsions (OS-CT-N*-CK/CM) with older values, and the
+# later-loaded file wins (the manual only says frcmod values overwrite .dat values, §15.1.3 p.289), so the
+# OL24 frcmod is loaded again after ff19SB. Verify the result with check_topology.parmed.
+
+source leaprc.DNA.OL24                  # DNA: OL24, the recommended DNA force field (§3 p.33, §3.2.2 p.41)
+source leaprc.protein.ff19SB            # protein: ff19SB (§3.1.1 p.34-35)
+loadAmberParams ff-nucleic-OL24.frcmod  # OL24 torsions again, after parm19.dat (AmberTools 26.0 file name)
+source leaprc.water.opc                 # water after the solute force fields (§3 p.33)
+
+# Ions: Li/Merz 12-6 normal usage set for OPC water, -1 to +4 (§3.8 p.59): HFE set for Na+ and Cl-,
+# compromise (CM) set for Mg2+. The manual recommends this set for normal MD (§3.8 p.60).
+# §3.7 p.56 says leaprc.water.opc loads only the Joung/Cheatham monovalent ions; the AmberTools 26.0
+# leaprc.water.opc loads this same file. Loaded here, last, Mg2+, Na+ and Cl- get it either way.
+# No ParmEd step is needed for this set. (12-6-4 instead: see the notes; not with ff19SB, §22.8.1 p.422.)
+loadAmberParams frcmod.ionslm_126_opc
+
+# [choice] complex.pdb: the protein chain, both DNA strands (DA DC DG DT; LEaP adds the 5'/3' variants,
+#   §3.2.3 p.41, §14.4.3 p.260), the two Mg2+ as residue MG, atom MG (the names in atomic_ions.lib), and a
+#   TER record after the protein, after each strand and after each ion (§13.1 p.238). Another Mg atom name:
+#   addPdbAtomMap (§14.6.8 p.263). The DNA 5' templates have no phosphate (§14.4.3 p.260): delete 5'-terminal
+#   P, OP1 and OP2 atoms, or load terminal_monophosphate.lib if you want them (§3.3.3 p.42).
+sys = loadPdb complex.pdb
+# [choice] disulfides, if any: one line per CYX pair, LEaP residue numbers 1..N in file order (§14.6.11 p.264)
+# bond sys.25.SG sys.80.SG
+check sys                               # (§14.6.13 p.265) a nonzero net charge is expected at this point
+
+solvateOct sys OPCBOX 12.0              # truncated octahedron, >= 12 A from the solute to the box edge (§14.6.42 p.276)
+                                        # AmberTools 2026 fixed the octahedron clearance: boxes are larger than before (p.277)
+
+# Neutralize with Na+ at random water positions (§14.6.6 p.263). If check reported a positive net charge,
+# use Cl- here instead. (addIons would put the first cations between the phosphates, §14.6.5 p.262.)
+addIonsRand sys Na+ 0
+
+# 150 mM NaCl on top of the neutralizing Na+.
+# [set] NaCl pairs = round(0.150 * N_wat / 55.5), where N_wat is the number of water residues solvateOct
+#   reported adding (e.g. 25000 waters -> 68 pairs). Replace both NACL_PAIRS with that number and run again:
+#   the solvation is deterministic, so the second run has the same water count (only the addIonsRand
+#   positions change between runs, §14.6.6 p.263).
+#   Until then this line is an illegal argument: tleap -f stops here (§14.5 p.260) and saves nothing.
+#   For counts that give 150 mM in the bulk around the charged DNA, the manual points to Refs. 449 (SLTCAP)
+#   and 450 (SPLIT) (§14.6.6 p.263).
+addIonsRand sys Na+ NACL_PAIRS Cl- NACL_PAIRS
+
+saveAmberParm sys complex_solv.parm7 complex_solv.rst7   # (§14.6.35 p.272)
+savePdb sys complex_solv.pdb                             # for viewing (§14.6.38 p.273)
+quit

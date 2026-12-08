@@ -1,0 +1,4 @@
+parm complex_solv_noC4.parm7
+add12_6_4 :MG watermodel OPC
+outparm complex_solv.parm7
+quit

@@ -1,0 +1,24 @@
+# ParmEd: checks of complex_solv.parm7 written by build_complex.leap (prints only; changes nothing).
+# Run: parmed -p complex_solv.parm7 -c complex_solv.rst7 -i check_topology.parmed     (§15.2.1 p.296)
+# The expected values are those of the AmberTools 26.0 parameter files (not stated in the manual).
+#
+#  0. Totals (§15.2.2.61 p.318): "Total charge" 0.0000; "Number of anions" = the Cl- you added;
+#     "Num. of solvent mols" = the waters left. Salt check: anions / (solvent mols / 55.5) = about 0.150.
+summary
+#  1. ff19SB residue templates (§3.1.1 p.34): internal amino acids have the alpha-carbon type XC. CX on an
+#     internal residue means the ff14SB templates (reloaded by leaprc.DNA.OL24) won. The N- and C-terminal
+#     residues keep CX: aminont12.lib/aminoct12.lib are the ff14SB files (§3.1.1 p.35).
+#     Use another residue name if the protein has no ALA.
+printDetails :ALA@CA
+#  2. OL24 chi of DG (O4'-C1'-N9-C8): four terms, periodicities 1-4, of 0.705, 1.065, 0.443 and 0.256
+#     kcal/mol (ff-nucleic-OL24.frcmod). A single 2.5 kcal/mol term of periodicity 1 is the
+#     parm10.dat/parm19.dat value: a file loaded later replaced the OL24 one.
+printDihedrals :DG@O4' :DG@C1' :DG@N9 :DG@C8
+#  3. ff19SB sulfur Lennard-Jones parameters (taken from gaff2, §3.1.1 p.35): types S and SH have LJ radius
+#     1.9825 and depth 0.2824 (frcmod.ff19SB); 2.0000 and 0.2500 are the parm10.dat values.
+#     Prints nothing if the protein has no Cys or Met.
+printDetails @%S,SH
+#  4. The two Mg2+: residue MG, atom type Mg2+, charge 2.0, LJ radius 1.3300 and depth 0.0072 (Li/Merz 12-6
+#     normal usage set for OPC, frcmod.ionslm_126_opc). Other values mean another ion file was loaded last.
+printDetails :MG
+quit

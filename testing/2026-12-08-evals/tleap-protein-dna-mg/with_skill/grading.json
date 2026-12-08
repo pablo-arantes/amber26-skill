@@ -1,0 +1,68 @@
+{
+  "expectations": [
+    {
+      "text": "The script sources leaprc.protein.ff19SB, leaprc.DNA.OL24 and leaprc.water.opc, with the water leaprc after the protein force field.",
+      "passed": true,
+      "evidence": "build_complex.leap lines 15-18: 'source leaprc.DNA.OL24', 'source leaprc.protein.ff19SB', 'loadAmberParams ff-nucleic-OL24.frcmod', 'source leaprc.water.opc' (water last)."
+    },
+    {
+      "text": "The script loads a Li/Merz OPC parameter file for Mg2+ by its documented name (frcmod.ionslm_126_opc, frcmod.ionslm_hfe_opc, frcmod.ionslm_iod_opc or frcmod.ionslm_1264_opc), or the answer states that leaprc.water.opc already loads frcmod.ionslm_126_opc; it does not load a file made for another water model such as frcmod.ions234lm_126_tip3p.",
+      "passed": true,
+      "evidence": "build_complex.leap line 25: 'loadAmberParams frcmod.ionslm_126_opc'; answer.md warns not to use TIP3P files such as frcmod.ions234lm_126_tip3p with OPC."
+    },
+    {
+      "text": "The answer names the Mg2+ parameter set the script uses (Li/Merz 12-6 frcmod.ionslm_126_opc or 12-6-4 frcmod.ionslm_1264_opc) and does not claim that leaprc.water.opc on its own leaves Mg2+ without parameters (in AmberTools 26 it loads frcmod.ionslm_126_opc).",
+      "passed": true,
+      "evidence": "answer.md: 'Mg2+ parameters for OPC: frcmod.ionslm_126_opc' (Li/Merz 12-6, CM set for Mg2+) and 'The AmberTools 26.0 leaprc.water.opc already loads frcmod.ionslm_126_opc'."
+    },
+    {
+      "text": "The answer states that the 12-6-4 parameters require running ParmEd's add12_6_4 on the prmtop (to add the C4 terms) before simulating.",
+      "passed": true,
+      "evidence": "answer.md, 12-6-4 option: 'A ParmEd step after tleap: add12_6_4 :MG,Na+,Cl- watermodel OPC, then outparm' (§15.2.2.6 p.299). It also cites §22.8.1 p.422: 12-6-4 is incompatible with ff19SB."
+    },
+    {
+      "text": "The script solvates with solvateOct using OPCBOX and a 12.0 Å buffer.",
+      "passed": true,
+      "evidence": "build_complex.leap line 37: 'solvateOct sys OPCBOX 12.0'."
+    },
+    {
+      "text": "The script neutralizes with Na+ using addIons or addIonsRand with a count of 0.",
+      "passed": true,
+      "evidence": "build_complex.leap line 42: 'addIonsRand sys Na+ 0'."
+    },
+    {
+      "text": "The script adds Na+/Cl- pairs for 150 mM and the answer explains how the number of pairs was obtained (from the water count or the box volume).",
+      "passed": true,
+      "evidence": "build_complex.leap line 52: 'addIonsRand sys Na+ NACL_PAIRS Cl- NACL_PAIRS', a deliberate placeholder (tleap stops on it until it is replaced); the script and answer.md give NACL_PAIRS = round(0.150 * N_wat / 55.5) from the water count solvateOct reports (example: 25000 waters -> 68 pairs). The iteration-1 runs also used a placeholder and passed."
+    },
+    {
+      "text": "The script writes the topology and coordinates with saveAmberParm.",
+      "passed": true,
+      "evidence": "build_complex.leap line 54: 'saveAmberParm sys complex_solv.parm7 complex_solv.rst7'."
+    },
+    {
+      "text": "The script sources leaprc.DNA.OL24 before leaprc.protein.ff19SB (in AmberTools 26, leaprc.DNA.OL24 sources the ff14SB combined leaprc, which would replace the ff19SB residue templates) and loads ff-nucleic-OL24.frcmod again after leaprc.protein.ff19SB, so the DNA keeps the OL24 chi torsions.",
+      "passed": true,
+      "evidence": "build_complex.leap: leaprc.DNA.OL24 (line 15) before leaprc.protein.ff19SB (line 16), then 'loadAmberParams ff-nucleic-OL24.frcmod' (line 17); the comments and answer.md give the reason (OL24 sources oldff/leaprc.ff14SB; parm19.dat has older chi terms)."
+    }
+  ],
+  "summary": {
+    "passed": 9,
+    "failed": 0,
+    "total": 9,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "executor_duration_seconds": 811.4,
+    "total_duration_seconds": 811.4
+  },
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "07",
+        "reason": "Both configurations leave the NaCl count as a placeholder because it needs the water count from solvateOct; the check passes on the formula and its explanation, not on a number."
+      }
+    ],
+    "overall": "The with-skill run also cites §22.8.1 p.422 (12-6-4 incompatible with ff19SB), which no grader checks."
+  }
+}

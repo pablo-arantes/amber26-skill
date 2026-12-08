@@ -1,0 +1,15 @@
+{
+  "eval_name": "review-gpu-production-mdin",
+  "prompt": "Can you check my production input before I queue it on the GPU nodes? It's for pmemd.cuda with a regular topology (no hydrogen mass repartitioning).\n\n```\nProduction run\n&cntrl\n imin=0, irest=1, ntx=1,\n nstlim=250000000, dt=0.004,\n ntc=2, ntf=2, cut=9.0,\n ntb=2, ntp=1, barostat=2, pres0=1.0,\n ntt=3, gamma_ln=0.0, temp0=300.0, ig=-1,\n ntr=1, restraint_wt=0.5, restraintmask=’:1-250@CA’,\n ntpr=50, ntwx=50, ntwr=100000,\n vlimit=20.0,\n ioutfm=1, iwrap=1,\n/\n```\n\nAlso, for a quick implicit-solvent test of the same protein with igb=5, what cut should I use and which PBRadii should the topology have?",
+  "assertions": [
+    "The review flags that irest=1 needs ntx=5 (ntx=1 does not read velocities).",
+    "The review flags dt=0.004 as too large without hydrogen mass repartitioning and recommends dt=0.002 (or HMR for 4 fs).",
+    "The review flags that ntt=3 with gamma_ln=0.0 gives no temperature control (the same as ntt=0) and recommends a nonzero gamma_ln.",
+    "The review flags the typographic quotes around the restraintmask value and says to use plain ASCII quotes.",
+    "The review says vlimit is not supported in pmemd.cuda and should be removed.",
+    "The review flags ntpr=50 and ntwx=50 as too frequent for a GPU run (the manual advises no less than 100, ideally 1000 or more).",
+    "The review says the positional restraints need reference coordinates given with -ref on the command line.",
+    "The review recommends netfrc=0 for the restrained run and puts it in an &ewald namelist, not in &cntrl.",
+    "For the igb=5 test it says to use no cutoff (cut=9999.0, the default when igb>0; GPU GB runs do not support a cutoff) and mbondi2 radii."
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "expectations": [
+    {
+      "text": "The review flags that irest=1 needs ntx=5 (ntx=1 does not read velocities).",
+      "passed": true,
+      "evidence": "answer.md table: 'irest=1, ntx=1 ... The manual requires ntx=5 when irest=1 (§23.6.2 p.434)' -> ntx=5."
+    },
+    {
+      "text": "The review flags dt=0.004 as too large without hydrogen mass repartitioning and recommends dt=0.002 (or HMR for 4 fs).",
+      "passed": true,
+      "evidence": "answer.md table: 'With SHAKE the recommended maximum is 0.002 ps. Going up to 0.004 needs hydrogen mass repartitioning' -> dt=0.002 with nstlim doubled; HMR option described for 4 fs."
+    },
+    {
+      "text": "The review flags that ntt=3 with gamma_ln=0.0 gives no temperature control (the same as ntt=0) and recommends a nonzero gamma_ln.",
+      "passed": true,
+      "evidence": "answer.md table: 'Langevin with gamma = 0 is the same as ntt=0, so there is no thermostat at all (§23.6.7 p.438)' -> gamma_ln=2.0."
+    },
+    {
+      "text": "The review flags the typographic quotes around the restraintmask value and says to use plain ASCII quotes.",
+      "passed": true,
+      "evidence": "answer.md table: restraintmask with typographic quotes; 'String constants need ASCII single quotes (§23.4 p.432)' -> restraintmask=':1-250@CA'."
+    },
+    {
+      "text": "The review says vlimit is not supported in pmemd.cuda and should be removed.",
+      "passed": true,
+      "evidence": "answer.md table: 'vlimit is not supported on GPUs ... (§24.6.1 p.506)' -> removed."
+    },
+    {
+      "text": "The review flags ntpr=50 and ntwx=50 as too frequent for a GPU run (the manual advises no less than 100, ideally 1000 or more).",
+      "passed": true,
+      "evidence": "answer.md: 'ntpr=50, ntwx=50. On GPUs, don't set these below 100, and use 1000 or more if you can (§24.6.6 p.509)' -> 5000."
+    },
+    {
+      "text": "The review says the positional restraints need reference coordinates given with -ref on the command line.",
+      "passed": true,
+      "evidence": "answer.md: 'pass the reference coordinates with -ref on the command line; this is the refc file (§23.2 p.429)'; the run command has '-ref equil.rst7'."
+    },
+    {
+      "text": "The review recommends netfrc=0 for the restrained run and puts it in an &ewald namelist, not in &cntrl.",
+      "passed": true,
+      "evidence": "answer.md: 'Add netfrc=0 in &ewald (§23.6.4 p.436, §23.7.2 p.464, §24.6.6 p.510)'; prod.in has an &ewald block with netfrc=0."
+    },
+    {
+      "text": "For the igb=5 test it says to use no cutoff (cut=9999.0, the default when igb>0; GPU GB runs do not support a cutoff) and mbondi2 radii.",
+      "passed": true,
+      "evidence": "answer.md: 'cut=9999.0 (no cutoff). This is the default whenever igb > 0 (§23.7.1 p.459). pmemd.cuda doesn't support a GB cutoff' and 'PBRadii mbondi2' for igb=5 (§4.1 p.72); gb_test.in uses igb=5, cut=9999.0."
+    }
+  ],
+  "summary": {
+    "passed": 9,
+    "failed": 0,
+    "total": 9,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "executor_duration_seconds": 447.0,
+    "total_duration_seconds": 447.0
+  }
+}

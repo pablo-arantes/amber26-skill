@@ -1,0 +1,15 @@
+{
+  "eval_name": "gamd-dual-boost-hmr",
+  "prompt": "I've got an equilibrated protein–ligand complex in OPC water, about 92,000 atoms. I ran HMassRepartition on the topology (complex_solv.hmr.parm7) and finished NPT equilibration (equil.rst7). Write the pmemd.cuda input for a dual-boost GaMD run at 300 K with a 4 fs time step: the conventional-MD and GaMD-equilibration stages and then 500 ns of production, all in one run. Give me the run command too, and tell me how I'd restart the production later if the job gets killed.",
+  "assertions": [
+    "The mdin sets igamd=3 (dual boost on the total potential energy and the dihedral energy).",
+    "The mdin uses dt=0.004 together with SHAKE on bonds to hydrogen (ntc=2 and ntf=2).",
+    "ntave is set to about four times the atom count (roughly 368,000 for 92,000 atoms; any value from 300,000 to 400,000 passes), not left at the 50,000 default.",
+    "ntcmdprep, ntcmd, ntebprep and nteb are each an exact multiple of the ntave value the mdin uses.",
+    "nstlim minus (ntcmd + nteb) is 125,000,000 steps, i.e. 500 ns of production at 4 fs.",
+    "Temperature control is actually on: ntt is not 0, and if ntt=3 then gamma_ln is greater than 0 (ntt=3 with gamma_ln=0 means no thermostat).",
+    "Velocities are read consistently: irest=1 is paired with ntx=5 (or irest=0 with ntx=1); never irest=1 with ntx=1.",
+    "The restart advice uses irest_gamd=1 and names the gamd-restart.dat file written after the GaMD equilibration stage.",
+    "The run command uses pmemd.cuda with -p complex_solv.hmr.parm7 and -c equil.rst7."
+  ]
+}
