@@ -12,8 +12,9 @@ Per-residue decomposition with MM/GBSA (MMPBSA.py; decomposition requires sander
   igb=5, saltcon=0.150,
 /
 # idecomp has no default and must be given: 1 or 2 per-residue, 3 or 4 pairwise (§40.3.1 p.957)
-# [choice] print_res: residues of the complex topology to print, e.g. the binding site (§40.3.1 p.957)
+# [choice] print_res: residues of the complex topology to print (default: all), e.g. print_res="40-80, 163" for a
+#   binding site; every number must exist in the complex topology, or MMPBSA.py stops (§40.3.1 p.957)
 # [choice] dec_verbose 0-3, default 0 (§40.3.1 p.957)
 &decomp
-  idecomp=1, print_res="1-300", dec_verbose=0,
+  idecomp=1, dec_verbose=0,
 /

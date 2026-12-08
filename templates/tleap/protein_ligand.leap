@@ -32,8 +32,10 @@ saveAmberParm complex complex.parm7 complex.rst7
 
 # [choice] truncated octahedron, 12 A from the solute to the box edge; solvateBox for a cuboid box (§14.6.42 p.276)
 solvateOct complex OPCBOX 12.0
-# [choice] neutralize: ion1 must be opposite in charge to the unit, so use Cl- if the complex is positive (§14.6.6 p.263)
+# neutralize: ion1 must be opposite in charge to the unit (§14.6.6 p.263). Both lines stay so that either sign is
+# neutralized; the one whose ion has the unit's sign only warns "can't neutralize".
 addIonsRand complex Na+ 0
+addIonsRand complex Cl- 0
 # [choice] salt: ion counts for the target concentration; the manual points to Refs. 449 (SLTCAP) and 450 (§14.6.6 p.263)
 addIonsRand complex Na+ 30 Cl- 30
 saveAmberParm complex complex_solv.parm7 complex_solv.rst7    # MD topology; HMR, if used, comes after this (templates/hmr/)

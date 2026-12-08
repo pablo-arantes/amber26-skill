@@ -1,6 +1,8 @@
 # cpptraj: standard analyses of a protein-ligand trajectory (the dry output of strip_autoimage.cpptraj).
 # Run: cpptraj -i analysis.cpptraj   (§38.2.1 p.726). '#' starts a comment (§38.2.2 p.728).
 # Actions run in order on each frame, so the fit done by the first rms applies to the actions after it.
+# Masks: the dry system is protein + LIG, so !:LIG is the protein ("!" binds before "&", §25 p.514);
+# [choice] add cofactors, nucleic acids or other residue names to the exclusions.
 
 parm dry.complex_solv.parm7             # [choice] (§38.10.13 p.786)
 trajin prod_dry.nc                      # (§38.11.4 p.795)
@@ -8,16 +10,16 @@ trajin prod_dry.nc                      # (§38.11.4 p.795)
 # reference complex.rst7 [xtal]         # then write "ref [xtal]" where "first" appears below (§38.12.70 p.877)
 
 # Backbone RMSD after a best fit; the fit moves the coordinates (§38.12.70 p.876)
-rms BB first :1-300@C,CA,N out rmsd_backbone.dat        # [choice] protein residue range
+rms BB first !:LIG&@C,CA,N out rmsd_backbone.dat
 # Ligand heavy-atom RMSD in the protein frame, with no fit of its own (nofit, §38.12.70 p.876)
 rms LIGRMSD first :LIG&!@H= nofit out rmsd_ligand.dat
 # Per-residue fluctuation of CA atoms (§38.12.6 p.809)
-atomicfluct RMSF out rmsf_ca.dat :1-300@CA byres
+atomicfluct RMSF out rmsf_ca.dat !:LIG&@CA byres
 # Intermolecular hydrogen bonds only (protein-ligand, and chain-chain if there are several chains):
 # number per frame and averages; defaults 3.0 A and 135 degrees (§38.12.40 p.845)
 hbond HB out hbond_num.dat avgout hbond_avg.dat nointramol
 # Radius of gyration of the protein heavy atoms (§38.12.65 p.873)
-radgyr RG :1-300&!@H= out radgyr.dat
+radgyr RG !:LIG&!@H= out radgyr.dat
 # Ligand to binding-pocket distance, centers of mass (§38.12.29 p.826)
 distance DPOCKET :LIG :45,78,102 out dist_ligand_pocket.dat   # [choice] pocket residues
 # [choice] nucleic acids: base-pair, step and helix parameters, written to BP.na.dat, BPstep.na.dat, Helix.na.dat (§38.12.57 p.861)

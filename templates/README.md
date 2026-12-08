@@ -25,7 +25,7 @@ Reference Manual (`§section p.page`, PDF page of Amber26.pdf), so each value ca
 | `tleap/nucleic_acid.leap` | DNA (OL24) or RNA (OL3), optionally with protein, in the load order the AmberTools 26 files need; Li/Merz Mg2+ options (12-6, 12-6-4) | tleap |
 | `tleap/check_topology.parmed` | ParmEd checks of a nucleic_acid.leap build: ff19SB alpha-carbon type, OL24 DG chi, ff19SB sulfur LJ, Mg2+ parameters (prints only) | parmed |
 | `tleap/membrane.leap` | packmol-memgen command lines plus the by-hand LIPID21 LEaP step | packmol-memgen, tleap |
-| `covalent_ncaa/` | peptide with a non-canonical residue whose side chain is bonded to a protein Cys, all ff19SB: capped-model RESP (residuegen, or respgen/resp/prepgen), C-alpha type XC, parmchk2 against the ff19SB files, CMAP copy, LEaP build with `bond`, ParmEd checks; `covalent_ncaa/README.md` gives the steps and what is not in the manual | antechamber, residuegen, parmchk2, tleap, parmed |
+| `covalent_ncaa/` | peptide with a non-canonical residue whose side chain is bonded to a protein Cys, all ff19SB: capped-model RESP (residuegen, or respgen/resp/prepgen), C-alpha type XC, parmchk2 against the ff19SB files with an XC type file (`XC.parmchk`) and a value for the C-CT-S link angle it cannot estimate, CMAP copy, LEaP build with `bond`, ParmEd checks; `covalent_ncaa/README.md` gives the steps and what is not in the manual | antechamber, residuegen, parmchk2, tleap, parmed |
 | `hmr/hmr.parmed` | hydrogen mass repartitioning for a 4 fs time step | parmed |
 | `md/01_min.in` | minimization with solute restraints | pmemd(.cuda), sander |
 | `md/02_heat.in` | NVT heating 0 to 300 K with a TEMP0 ramp | pmemd(.cuda), sander |

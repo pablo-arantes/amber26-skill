@@ -12,6 +12,8 @@ files.
 | `XAA_residuegen.in` | 4, route A | residuegen input: RESP with fixed backbone charges, three caps removed |
 | `XAA_resp.dat`, `XAA.mainchain` | 4, route B | respgen and prepgen inputs for the same result with the manual's programs one by one |
 | `make_lib.leap` | 5 | C-alpha type XC, head/tail and link atom, saves `XAA.lib` |
+| `XC.parmchk` | 6 | parmchk2 `-atc` file that makes the ff19SB C-alpha type XC known to parmchk2 |
+| `XAA_link_angle.frcmod` | 6, 9 | the C-CT-S link angle that parmchk2 leaves as an ATTN zero (a `[choice]` value) |
 | `build_complex.leap` | 9 | the system: loads the residue, links it to the Cys, solvates, neutralizes, saves |
 | `check_ncaa.parmed` | 10 | ParmEd checks of the finished topology |
 
@@ -46,7 +48,7 @@ files.
 | 3 | ac file (Amber atom types, the model's atom names) and ESP file | `parametrize_ncaa.sh fit` | §16.1.1 p.328 example 11, `-at amber` p.329; espgen §16.3.5 p.336 |
 | 4 | RESP charges, backbone N/H/C/O fixed to ff19SB values, residue net charge fixed, caps removed, prepin written | route A `XAA_residuegen.in`, or route B `XAA_resp.dat` + `XAA.mainchain` | §16.4.3 p.338-339; §16.3.6 p.336-337; §16.3.4 p.335-336 |
 | 5 | C-alpha type CT → XC, head N, tail C, link atom as connect2; `XAA.lib` | `make_lib.leap` | §3.1.1 p.35-36; §14.6.40 p.275-276; §14.6.37 p.273 |
-| 6 | Missing parameters, against the ff19SB files (parm19.dat + frcmod.ff19SB), not the GAFF default | `parmchk2` lines in the script | §16.1.2 p.329-330 |
+| 6 | Missing parameters, against the ff19SB files (parm19.dat + frcmod.ff19SB), not the GAFF default; `-atc XC.parmchk` so that parmchk2 knows XC; a value for every ATTN line (`XAA_link_angle.frcmod`) | `parmchk2` lines in the script | §16.1.2 p.329-330; the XC file and the angle value: not in the manual |
 | 7 | CMAP for the new name: copy `frcmod.ff19SB_XXX`, replace XXX with XAA (LEU CMAP) | `sed` line in the script | §3.1.1 p.36 |
 | 8 | PDB: protein chain, TER, peptide chain; linked Cys named CYX; NCAA named XAA with the library's atom names; work out LEaP's residue numbers | text editor or pdb4amber | §13.2 p.238, §13.3 p.239, §13.4 p.240, §14.6.29 p.271 |
 | 9 | Build: load ff19SB, the library and frcmods, then water; one `loadPdb`; `bond` the Cys SG to the link atom; check; solvate; ions; save | `build_complex.leap` | §3.1.1 p.36; §3 p.33; §14.6.11 p.264 |
@@ -69,7 +71,8 @@ files.
   types that marks almost every term as missing and writes GAFF-derived values under Amber type names,
   which then override ff19SB for the whole protein. Always pass `-p $AMBERHOME/dat/leap/parm/parm19.dat
   -afrc $AMBERHOME/dat/leap/parm/frcmod.ff19SB` (§16.1.2 p.330), the two files `leaprc.protein.ff19SB`
-  loads.
+  loads. parmchk2's own atom type file has no XC, so the run on the residue also needs
+  `-atc XC.parmchk` (see "Not in the manual").
 - **Charges.** The residue's own atoms sum to its net charge (0 here); the caps are fitted with it and
   then deleted. Backbone N, H, C, O are fixed to the ff19SB values in amino19.lib: N -0.4157, H 0.2719,
   C 0.5973, O -0.5679. The manual's residuegen and respgen examples use N -0.4175 (§16.3.6 p.337,
@@ -118,21 +121,34 @@ files.
   line per torsion after the coordinates (Gaussian, not Amber).
 - CYX for a thioether: the manual names CYX for disulfides; the same residue (bare S, charges fitted for
   S-S) is common practice for an S-C link.
-- Parameter coverage, read from the AmberTools 26.0 files: the C-alpha terms with XC for a CT side chain
-  are in parm19.dat; the Cys side of a thioether (S-CT bond, CT-S-2C, XC-2C-S, H1-CT-S-2C, X-S-2C-X) is
-  in parm19.dat/frcmod.ff19SB; the example's C-CT-S angle (CD-CE-SG) is not, so parmchk2 on the capped
-  model supplies it. For a CH2-CH2-S link (acrylamide adducts) CT-CT-S is present.
+- `XC.parmchk`: parmchk2's type file (PARMCHK.DAT of AmberTools 26.0) has no XC, and parmchk2 then stops
+  with "Atom type of XC does not exist in PARMCHK.DAT" (seen in a test with AmberTools 26.0). The file
+  declares XC equivalent to CT in PARMCHK.DAT's own format, as that file does for 2C, 3C and C8; the
+  manual lists `-atc` only by name (§16.1.2 p.330).
+- Parameter coverage, read from the AmberTools 26.0 files: parm19.dat has XC copies of the CT terms that
+  the standard residues use, not every term a new side chain needs (the example needs XC-CT-N, which
+  parmchk2 then takes from CT-CT-N). The Cys side of a thioether (S-CT bond, CT-S-2C, XC-2C-S,
+  H1-CT-S-2C, X-S-2C-X) is in parm19.dat/frcmod.ff19SB. The example's C-CT-S angle (CD-CE-SG) is in
+  neither, and parmchk2 finds no analog: it writes zeros marked ATTN, which LEaP accepts without a
+  message. `XAA_link_angle.frcmod` gives it gaff2's c -c3-ss values (63.12 kcal/mol/rad², 109.82°), a
+  `[choice]`: compare the angle with CD-CE-SQ in the QM-optimized model, or use parm19.dat's CT-CT-S
+  (50.0, 114.70). It is loaded after `XAA_link.frcmod`, and the value loaded later wins (LEaP practice,
+  not in the manual; confirmed in a test build with AmberTools 26.0). For a CH2-CH2-S link (acrylamide
+  adducts) CT-CT-S is present.
 - If LEaP still reports missing parameters, parmchk2 also reads a LEaP log (`-f leaplog`, §16.1.2
   p.330); the manual names the format without describing it.
 
 ## Checks after building
 
-1. `make_lib.log`: `desc XAA` shows the head atom N and the tail atom C (§14.6.20 p.266); `check XAA`
-   reports an integer charge.
-2. `XAA.frcmod`, `XAA_link.frcmod`: no "ATTN, need revision" line left without a real value (zero values
-   can stop later programs, §16.1.2 p.329); no non-zero phi/psi term with XC.
+1. `make_lib.log`: `desc XAA` shows the head atom N and the tail atom C (§14.6.20 p.266).
+2. `XAA.frcmod`, `XAA_link.frcmod`: every "ATTN, need revision" line has a value in a frcmod loaded after
+   it (zero values can stop later programs, §16.1.2 p.329, and LEaP accepts them without a message); no
+   phi/psi term with XC.
 3. LEaP log of `build_complex.leap`: `check complex` shows no long bond (a long SG-CE bond means wrong
-   residue numbers), no missing parameters, an integer total charge (§14.6.13 p.265).
+   residue numbers), no "Could not find ... parameter" line, and an integer total charge (§14.6.13
+   p.265). With a parameter missing, LEaP still exits normally but writes an empty topology ("Parameter
+   file was not saved"). One "can't neutralize" warning, from the `addIonsRand` line whose ion has the
+   unit's sign, is expected (AmberTools 26.0 test build of this example: Errors = 0, Warnings = 1).
 4. `parmed -p complex_solv.parm7 -i check_ncaa.parmed` (§15.2.1 p.296).
 5. `python3 scripts/check_input.py --kind tleap build_complex.leap` from the skill folder.
 

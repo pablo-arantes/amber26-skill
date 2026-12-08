@@ -74,8 +74,11 @@ Checker tests: `python3 tools/tests/run_check_input_tests.py` (after building th
 Flags, defaults and rules come from the Amber26 Reference Manual and are cited by section and PDF
 page. A few facts come from the AmberTools 26.0 data files instead (for example the force-field load
 order in `templates/tleap/nucleic_acid.leap`), and are labelled as such. The templates were written
-against the manual and those data files; not all of them have been run through tleap, ParmEd and
-antechamber yet, so check the output of each step.
+against the manual and those data files, then run with AmberTools 26 on macOS on small test systems
+(December 2026: tleap, ParmEd, antechamber, prepgen, parmchk2, sander, MMPBSA.py, cpptraj), and what
+failed was fixed. Not run yet: the GaMD and TI inputs and anything else under pmemd (sander stood in
+for the MD inputs), and the RESP step of the covalent-residue example (AM1-BCC charges stood in).
+Check the output of each step.
 
 If you publish results, cite Amber as the manual asks.
 

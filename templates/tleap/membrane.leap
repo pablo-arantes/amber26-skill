@@ -19,8 +19,11 @@ source leaprc.water.opc            # after the protein force field (§3 p.33-34)
 # [choice] packed system: each lipid is sn-1 tail, head group, sn-2 tail residues followed by a TER card,
 # with no CONECT records (Table 3.10, §3.6.1 p.55)
 sys = loadPdb bilayer.pdb
-# [choice] box lengths in A of the packed system (§14.6.40 p.275)
-set sys box { 90.0 90.0 110.0 }
+# Box: the packed atoms can reach beyond the --distxy_fix/--dims size, and a box smaller than the coordinates
+# crashed sander in a test ("Non bond list overflow"). setBox fits a cuboid box to the atom centers plus
+# [choice] 1.0 A on each side (§14.6.41 p.276). Or set the lengths yourself, at least the coordinate extent:
+# set sys box { x y z } (§14.6.40 p.275)
+setBox sys centers 1.0
 check sys                          # (§14.6.13 p.265)
 saveAmberParm sys membrane.parm7 membrane.rst7    # (§14.6.35 p.272)
 savePdb sys membrane.pdb

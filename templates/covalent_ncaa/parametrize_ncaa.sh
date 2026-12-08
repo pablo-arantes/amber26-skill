@@ -53,10 +53,15 @@ fit)
 
   # Step 6. Missing parameters against the files leaprc.protein.ff19SB loads, not the gaff.dat default (§16.1.2 p.329-330).
   # No -a Y: it would print all parameters, including phi/psi terms with XC from parm19.dat (§3.1.1 p.36).
-  parmchk2 -i ${RES}_xc.mol2 -f mol2 -o $RES.frcmod        -p $P/parm19.dat -afrc $P/frcmod.ff19SB   # the residue, C-alpha XC
+  # -atc XC.parmchk: parmchk2's type file has no XC; without it parmchk2 stops ("Atom type of XC does not exist in
+  # PARMCHK.DAT") and terms the new side chain needs, such as XC-CT-N here, stay missing (README, "Not in the manual").
+  parmchk2 -i ${RES}_xc.mol2 -f mol2 -o $RES.frcmod        -p $P/parm19.dat -afrc $P/frcmod.ff19SB -atc XC.parmchk   # the residue, C-alpha XC
   parmchk2 -i $MODEL.ac      -f ac   -o ${RES}_link.frcmod -p $P/parm19.dat -afrc $P/frcmod.ff19SB   # capped model: terms across the link
-  grep -n "ATTN" $RES.frcmod ${RES}_link.frcmod || true    # each "ATTN, need revision" line needs a real value before use (§16.1.2 p.329)
-  grep -n "XC" $RES.frcmod ${RES}_link.frcmod || true      # phi/psi terms with XC must be absent or zero (§3.1.1 p.36)
+  # Each "ATTN, need revision" line is a zero placeholder (§16.1.2 p.329) that LEaP accepts silently: give every one a
+  # value in a frcmod loaded after it. The example's C-CT-S angle is in XAA_link_angle.frcmod (README).
+  grep -n "ATTN" $RES.frcmod ${RES}_link.frcmod || true
+  # Torsions with XC: none of phi/psi (C-N-XC-C, N-XC-C-N) or phi'/psi' (C-N-XC-CT, CT-XC-C-N) may appear (§3.1.1 p.36).
+  sed -n '/^DIHE/,/^$/p' $RES.frcmod ${RES}_link.frcmod | grep "XC" || true
 
   # Step 7. LEU CMAP under the new residue name: XXX appears only in CMAP_TITLE and CMAP_RESLIST (§3.1.1 p.36)
   sed "s/XXX/$RES/g" $P/frcmod.ff19SB_XXX > frcmod.ff19SB_$RES

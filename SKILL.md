@@ -204,6 +204,10 @@ them when you use them.
   `add12_6_4` with all ion residues in one mask, PME only (§3.8 p.59-60, §15.2.2.6 p.299, §23.7.1 p.460).
 - LEaP documents 49 commands (§14.6); there is no `charge` command in the manual. `#` comments are
   allowed after commands (§14.7 p.280).
+- Ions: `addIonsRand` needs solvent already present (§14.6.6 p.263), so add Mg2+ or other ions with it
+  after solvation; `addIons` places them by the electrostatic potential and is meant to run before
+  solvation (§14.6.5 p.262). With 0 ions, ion1 must be opposite in charge to the unit (§14.6.6
+  p.263); otherwise LEaP adds nothing and only warns (AmberTools 26.0, not the manual).
 - Which of two loaded parameter files wins is not in the manual (§15.1.3 p.289 says only that frcmod
   parameters overwrite the `.dat` defaults). The later-loaded file wins: AmberTools'
   `leaprc.water.tip3p` relies on it and the Amber "Fundamentals of LEaP" tutorial says so; label it
@@ -214,15 +218,17 @@ them when you use them.
   chi OS-CT-N*-CK/CM and parm10 resets ff19SB's S/SH/HS LJ. Use OL24 → OL3 → ff19SB →
   `loadAmberParams ff-nucleic-OL24.frcmod` → water (`templates/tleap/nucleic_acid.leap`) and verify
   with `templates/tleap/check_topology.parmed`.
-- New or non-canonical amino acids with ff19SB (§3.1.1 p.35-36): C-alpha type XC (antechamber's
-  Amber typing gives CT), zero phi/psi amplitudes, and a copy of `frcmod.ff19SB_XXX` with XXX replaced
-  by the residue name, loaded after the residue's frcmod (LEU CMAP); Scenario 1 (CX, ff14SB backbone
+- New or non-canonical amino acids with ff19SB (§3.1.1 p.35-36): C-alpha type XC (antechamber's Amber
+  typing gives CT), zero phi/psi amplitudes, and a copy of `frcmod.ff19SB_XXX` with XXX replaced by
+  the residue name, loaded after the residue's frcmod (LEU CMAP); Scenario 1 (CX, ff14SB backbone
   terms, a non-standard name, no CMAP) is the alternative. Charges: RESP on an ACE/NME-capped model
   with the backbone charges fixed, caps removed (residuegen, §16.4.3 p.338-339). Run parmchk2 with
-  `-p parm19.dat -afrc frcmod.ff19SB`, not its gaff.dat default (§16.1.2 p.329-330). `bond` needs both
-  atoms in one UNIT and takes LEaP's residue numbers, 1..N in file order (§14.6.11 p.264, §14.6.29
-  p.271). Covalently linked residues: `templates/covalent_ncaa/` (its README lists what is not in the
-  manual).
+  `-p parm19.dat -afrc frcmod.ff19SB`, not its gaff.dat default (§16.1.2 p.329-330), plus `-atc` with
+  an XC = CT entry, because PARMCHK.DAT has no XC (`templates/covalent_ncaa/XC.parmchk`; not in the
+  manual). Give every "ATTN, need revision" line a value in a frcmod loaded later: LEaP takes the
+  zeros silently. `bond` needs both atoms in one UNIT and takes LEaP's residue numbers, 1..N in file
+  order (§14.6.11 p.264, §14.6.29 p.271). Covalently linked residues: `templates/covalent_ncaa/` (its
+  README lists what is not in the manual).
 - Lipids: older advice was the Berendsen barostat with a 10 Å cutoff; with the Monte Carlo barostat,
   use an LJ force switch, `fswitch` (§3.6 p.54, §23.7.1 p.459).
 
