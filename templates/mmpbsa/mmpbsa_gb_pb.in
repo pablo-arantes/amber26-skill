@@ -1,0 +1,22 @@
+MM/GBSA and MM/PBSA binding free energy (MMPBSA.py)
+# MMPBSA.py input rules (§40.3.1 p.953, p.960): '#' comments only at the start of a line (never after a value),
+# commas between variables, strings in quotes; text between namelists is ignored.
+# [choice] frames: startframe / endframe / interval select snapshots from the -y trajectories (§40.3.1 p.953-954)
+# [choice] verbose=2 also prints the complex, receptor and ligand terms (§40.3.1 p.954)
+# [choice] strip_mask: solvent and ions to strip from the -sp trajectory; use the residue names in your topology.
+#   The manual prints the default as ":WAT:CL:CIO:CS:IB:K:LI:MG:NA:RB" (§40.3.1 p.954).
+&general
+  startframe=1, endframe=10000, interval=10,
+  verbose=2, keep_files=0,
+  strip_mask=":WAT:Na+:Cl-",
+/
+# [choice] igb: allowed 1, 2, 5, 7, 8 and 66; the default is 66, the GBNSR6-based model (§40.3.1 p.954)
+# [choice] saltcon: salt concentration in M (§40.3.1 p.955)
+&gb
+  igb=5, saltcon=0.150,
+/
+# [choice] istrng: ionic strength in M; inp: nonpolar method, default 2 (§40.3.1 p.955)
+# Chapter 6 describes the other pbsa options (§40.3.1 p.956)
+&pb
+  istrng=0.150, inp=2,
+/

@@ -1,0 +1,167 @@
+# Section -> program/kind/context map used by tools/build_flags.py.
+# The most specific section prefix wins. Sections not listed (and not under a listed prefix) are not
+# scanned for flags (e.g. force-field names in ch. 3, ProPrep GUI controls in ch. 22, file-format fields).
+#   program:  program that reads the input. "@heading" = first word of the nearest ### heading;
+#             "@usage" = program named by the latest "usage: prog" line (fallback: @heading).
+#   kind:     namelist_variable | keyword | cli_option | file | api_field
+#   namelist: default namelist for the section; headings, run-in headings ("**&pb namelist**"),
+#             "... in the &ewald namelist" sentences and the manual's sample inputs override it.
+#   context:  label for non-namelist inputs (e.g. "job control file").
+#   commands: true -> each heading at command_level is a command; flag lists under it are its arguments.
+#   cli:      true -> also read "-x / --long" option lines in usage/help code blocks.
+#   alias_in_parens: true -> "- **Long** (short): ..." gives the shorthand alias (mdgx).
+#   arg_context: context label for non-option items found in a command-line section.
+#   runin_namelists: run-in bold heading -> namelist ("*" = any other run-in heading).
+#   codeblock_vars: {program, context} -> read "name = text" / "= value text" documentation inside
+#             code blocks (py_resp.py, pype-resp.py); a block saying "Begin namelist with &x" gives
+#             namelist variables of &x.
+namelist_programs: {}   # reserved: namelist -> program overrides
+# Variables used in the manual's sample namelists but defined nowhere get a 'sample input only' entry.
+sample_skip_namelists: ["&name"]          # generic syntax example in sec. 23.1
+sample_programs: {"20_pyresp.md": "RESP input (py_resp.py)", "40_mmpbsa.md": "MMPBSA.py"}
+sections:
+  "2.3":    {program: update_amber, kind: cli_option, context: command-line, cli: true}
+  "4.1":    {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "4.2":    {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "4.4":    {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "4.4.1":  {program: elsize, kind: cli_option, context: command-line, cli: true}
+  "5.3.1":  {program: gbnsr6, kind: cli_option, context: command-line, cli: true}
+  "5.3.2":  {program: gbnsr6, kind: namelist_variable, namelist: "&gb"}
+  "6.2.1":  {program: pbsa, kind: cli_option, context: command-line, cli: true}
+  "6.2.2":  {program: "pbsa / sander (ipb>0)", kind: namelist_variable, namelist: "&cntrl"}  # "basic controls" go in &cntrl
+  "6.2":    {program: "pbsa / sander (ipb>0)", kind: namelist_variable, namelist: "&pb"}
+  "7.2":    {program: "pbsa / sander (ipb>0)", kind: namelist_variable, namelist: "&pb"}
+  "8.4.1":  {program: rism1d, kind: namelist_variable, namelist: "&parameters", runin_namelists: {"Species keywords": "&species", "*": "&parameters"}}
+  "8.5.2":  {program: mdin, kind: namelist_variable, namelist: "&rism"}
+  "8.6.1":  {program: rism3d.snglpnt, kind: cli_option, context: command-line, cli: true}
+  "9.3":    {program: sqm, kind: namelist_variable, namelist: "&qmmm"}
+  "11.1.6": {program: mdin, kind: namelist_variable, namelist: "&qmmm"}
+  "11.1.7": {program: mdin, kind: namelist_variable, namelist: "&qmmm"}
+  "11.2.6.1": {program: mdin, kind: namelist_variable, namelist: "&adf"}
+  "11.2.6.2": {program: mdin, kind: namelist_variable, namelist: "&gms"}
+  "11.2.6.3": {program: mdin, kind: namelist_variable, namelist: "&gau"}
+  "11.2.6.4": {program: mdin, kind: namelist_variable, namelist: "&orc"}
+  "11.2.6.5": {program: mdin, kind: namelist_variable, namelist: "&qc"}
+  "11.2.6.6": {program: mdin, kind: namelist_variable, namelist: "&mrcc"}
+  "11.2.6.7": {program: mdin, kind: namelist_variable, namelist: "&fb"}
+  "11.3.1.3": {program: mdin, kind: namelist_variable, namelist: "&quick"}
+  "11.4.1.3": {program: mdin, kind: namelist_variable, namelist: "&tc"}
+  "11.5.1": {program: mdin, kind: namelist_variable, namelist: "&xtb"}
+  "11.6.1": {program: mdin, kind: namelist_variable, namelist: "&dftbplus"}
+  "11.7.1": {program: mdin, kind: namelist_variable, namelist: "&dprc"}
+  "11.8.2.2": {program: mdin, kind: namelist_variable, namelist: "&vsolv"}
+  "11.9.5.1": {program: mdin, kind: namelist_variable, namelist: "&qmmm"}
+  "11.9.5.2": {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "11.9.5.3": {program: mdin, kind: namelist_variable, namelist: "&qmmm"}
+  "11.10.3": {program: mdin, kind: namelist_variable, namelist: "&sebomd"}
+  "11.11.5": {program: mdin, kind: namelist_variable, namelist: "&reaxff"}
+  "13.4":   {program: pdb4amber, kind: cli_option, context: command-line, cli: true}
+  "13.5":   {program: "@heading", kind: cli_option, context: command-line, cli: true}
+  "13.6":   {program: "@heading", kind: cli_option, context: command-line, cli: true}
+  "13.7":   {program: "@heading", kind: cli_option, context: command-line, cli: true}
+  "13.8":   {program: packmol-memgen, kind: cli_option, context: command-line, cli: true}
+  "14.6":   {program: tleap, kind: command, context: "LEaP command", commands: true, command_level: 3}
+  "15.2.1": {program: parmed, kind: cli_option, context: command-line, cli: true}
+  "15.2.2": {program: parmed, kind: command, context: "ParmEd action", commands: true, command_level: 4}
+  "15.2.4": {program: "@usage", kind: cli_option, context: command-line, cli: true}
+  "16":     {program: "@heading", kind: cli_option, context: command-line, cli: true}
+  "17":     {program: paramfit, kind: keyword, context: "job control file"}
+  "17.1":   {program: paramfit, kind: cli_option, context: command-line, cli: true}
+  "18":     {program: mdgx, kind: namelist_variable, namelist: "&files", alias_in_parens: true}
+  "19.2":   {program: "@heading", kind: keyword, context: "input file", cli: true}
+  "20":     {program: "@heading", kind: cli_option, context: command-line, cli: true}
+  "20.2":   {program: py_resp.py, kind: cli_option, context: command-line, cli: true, codeblock_vars: {program: "RESP input (py_resp.py)", context: "RESP input file (-i)"}}
+  "20.4":   {program: pype-resp.py, kind: keyword, context: "input file", cli: true, codeblock_vars: {program: pype-resp.py, context: "input file"}}
+  "21":     {program: "@heading", kind: cli_option, context: command-line, cli: true}
+  "22.1.2": {program: proprep, kind: cli_option, context: command-line, cli: true}
+  "23.2":   {program: sander, kind: file, context: "command-line files"}
+  "23.6":   {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "23.7.1": {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "23.7.2": {program: mdin, kind: namelist_variable, namelist: "&ewald"}
+  "23.7.3": {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "23.7.4": {program: mdin, kind: namelist_variable, namelist: "&ewald"}
+  "23.7.5": {program: mdin, kind: namelist_variable, namelist: "&ewald"}
+  "23.7.7": {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "23.8.2": {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "23.9":   {program: mdin, kind: namelist_variable, namelist: "&wt"}
+  "23.10":  {program: mdin, kind: keyword, context: "file redirection (TYPE=filename)"}
+  "23.11":  {program: mdin, kind: namelist_variable, namelist: "&debugf"}
+  "23.14":  {program: "sander API", kind: api_field, context: "sander API"}
+  "24":     {program: "mdin (pmemd)", kind: namelist_variable, namelist: "&cntrl"}
+  "24.2":   {skip: true}   # list of sander features missing in pmemd -> encoded as checker rules instead
+  "24.4":   {skip: true}   # changed functionality notes -> checker rules
+  "24.6":   {skip: true}   # GPU feature list -> checker rules
+  "25.1.1": {program: ambmask, kind: cli_option, context: command-line, cli: true}
+  "26.1":   {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "26.2":   {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "26.3":   {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "26.4":   {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "26.5":   {program: mdin, kind: namelist_variable, namelist: "&tgt"}
+  "26.6":   {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "26.7":   {program: "mdin (string method)", kind: keyword, context: "ASM input files"}
+  "26.8.4": {program: mdin, kind: namelist_variable, namelist: "&lmod"}
+  "26.8.5": {program: mdin, kind: namelist_variable, namelist: "&lmod"}
+  "26.9":   {program: mdin, kind: namelist_variable, namelist: "&dlfind"}
+  "27.1":   {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "27.2":   {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "27.3":   {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "27.4":   {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "27.4.3": {program: genremdinputs.py, kind: cli_option, context: command-line, cli: true}
+  "27.4.10": {program: mdin, kind: namelist_variable, namelist: "&multirem"}
+  "27.4.10.4": {program: fixremdcouts.py, kind: cli_option, context: command-line, cli: true}
+  "27.5.1": {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "27.5.2": {program: mdin, kind: namelist_variable, namelist: "&colvar"}
+  "27.5.3": {program: mdin, kind: namelist_variable, namelist: "&smd"}
+  "27.5.4": {program: mdin, kind: namelist_variable, namelist: "&pmd"}
+  "27.5.5": {program: mdin, kind: namelist_variable, namelist: "&abmd"}
+  "27.5.6": {program: mdin, kind: namelist_variable, namelist: "&stsm"}
+  "27.5.7": {program: mdin, kind: namelist_variable, namelist: "&cntrl"}
+  "27.5.8": {program: nfe-umbrella-slice, kind: cli_option, context: command-line, cli: true}
+  "27.7.2": {program: "EMIL (emilParameters.in)", kind: keyword, context: "emilParameters.in"}
+  "28.2":   {program: cpinutil.py, kind: cli_option, context: command-line, cli: true}
+  "28.5.1": {program: finddgref.py, kind: cli_option, context: command-line, cli: true}
+  "28.7":   {program: cphstats, kind: cli_option, context: command-line, cli: true}
+  "29.1":   {program: ceinutil.py, kind: cli_option, context: command-line, cli: true}
+  "29.6":   {program: cestats, kind: cli_option, context: command-line, cli: true}
+  "30.2.1": {program: mdin, kind: namelist_variable, namelist: "&phmdin"}
+  "30.2.2": {program: "phmd parameter file", kind: namelist_variable, namelist: "&phmdparm"}
+  "30.2.3": {program: "phmd restart file", kind: namelist_variable, namelist: "&phmdstrt"}
+  "31.1":   {program: "NMR restraint file", kind: namelist_variable, namelist: "&rst"}
+  "31.2":   {program: "NMR restraint file", kind: namelist_variable, namelist: "&noeexp"}
+  "31.3":   {program: "NMR restraint file", kind: namelist_variable, namelist: "&shf"}
+  "31.4":   {program: "NMR restraint file", kind: namelist_variable, namelist: "&pcshf"}
+  "31.5":   {program: "NMR restraint file", kind: namelist_variable, namelist: "&align"}
+  "31.6":   {program: "NMR restraint file", kind: namelist_variable, namelist: "&csa"}
+  "31.7.1": {program: makeDIST_RST, kind: cli_option, context: command-line, cli: true}
+  "31.7.5": {program: nef_to_RST, kind: cli_option, context: command-line, cli: true}
+  "32.1":   {program: mdin, kind: namelist_variable, namelist: "&emap"}
+  "32.2":   {program: FRETrest, kind: cli_option, context: command-line, cli: true}
+  "33.3":   {program: addles, kind: keyword, context: "addles input"}
+  "34.2":   {program: "mdin (gem.pmemd)", kind: namelist_variable, namelist: "&cntrl"}
+  "37.1":   {program: ambpdb, kind: cli_option, context: command-line, cli: true}
+  "37":     {program: "@heading", kind: cli_option, context: command-line, cli: true}
+  "38.2.1": {program: cpptraj, kind: cli_option, context: command-line, cli: true}
+  "38.3.2": {program: cpptraj, kind: keyword, context: "atom mask syntax"}
+  "38.4":   {program: cpptraj, kind: command, context: "control structure", commands: true, command_level: 3}
+  "38.6":   {program: cpptraj, kind: keyword, context: "data file options"}
+  "38.7":   {program: cpptraj, kind: command, context: "system build command", commands: true, command_level: 3}
+  "38.8":   {program: cpptraj, kind: command, context: "COORDS command", commands: true, command_level: 3}
+  "38.9":   {program: cpptraj, kind: command, context: "general command", commands: true, command_level: 3}
+  "38.10":  {program: cpptraj, kind: command, context: "topology command", commands: true, command_level: 3}
+  "38.11":  {program: cpptraj, kind: command, context: "trajectory command", commands: true, command_level: 3}
+  "38.12":  {program: cpptraj, kind: command, context: "action", commands: true, command_level: 3}
+  "38.13":  {program: cpptraj, kind: command, context: "analysis", commands: true, command_level: 3}
+  "40.3":   {program: MMPBSA.py, kind: namelist_variable, namelist: "&general", cli: true}
+  "40.4":   {program: "MMPBSA.py API", kind: api_field, context: "MMPBSA.py Python API"}
+  "41.3":   {program: FEW, kind: keyword, context: "MD setup input"}
+  "41.4":   {program: FEW, kind: keyword, context: "WAMM input"}
+  "41.5":   {program: FEW, kind: keyword, context: "LIEW input"}
+  "41.6":   {program: FEW, kind: keyword, context: "TIW input"}
+  "42":     {program: bar_pbsa.py, kind: cli_option, context: command-line, cli: true}
+  "42.2.1": {program: bar_pbsa.py, kind: keyword, context: "strip step (YAML input)"}
+  "42.2.2": {program: bar_pbsa.py, kind: keyword, context: "PBSA input step (YAML input)"}
+  "42.2.3": {program: bar_pbsa.py, kind: keyword, context: "parallel run step (YAML input)"}
+  "43":     {program: "@heading", kind: cli_option, context: command-line, cli: true}
+  "44":     {program: "@heading", kind: cli_option, context: command-line, cli: true}
+  "45.2":   {program: "@heading", kind: cli_option, context: command-line, cli: true}
+  "46":     {program: metatwist, kind: cli_option, context: command-line, cli: true}  # "metatwist has the following command line options" (46)

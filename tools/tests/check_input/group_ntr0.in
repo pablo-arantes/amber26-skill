@@ -1,0 +1,11 @@
+NVT run that still carries a GROUP restraint block, but ntr=0
+ &cntrl
+  imin=0, irest=1, ntx=5, nstlim=1000, dt=0.002,
+  ntc=2, ntf=2, ntt=3, gamma_ln=2.0, temp0=300.0,
+  ntb=1, cut=9.0, ntr=0,
+ /
+Hold the protein fixed
+300.0
+RES 1 120
+END
+END

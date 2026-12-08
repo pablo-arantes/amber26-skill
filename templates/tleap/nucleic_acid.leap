@@ -1,0 +1,41 @@
+# LEaP: DNA or RNA, alone or bound to a protein, in OPC water. Run: tleap -f nucleic_acid.leap   (§14.7 p.280)
+# '#' starts a comment; LEaP ignores comments after commands (§14.7 p.280).
+# Protein + nucleic acid: only the recommended set is allowed, i.e. ff19SB with DNA.OL24 (or DNA.OL21)
+# and RNA.OL3 (§3 p.33, note 1). RNA force field options: Table 3.1 p.40.
+#
+# Load order. The manual's sample preamble sources ff19SB first (§3 p.33). In the AmberTools 26.0 files
+# (not in the manual) leaprc.DNA.OL24 starts with "source oldff/leaprc.ff14SB", which reloads the ff14SB
+# protein templates, and loadOff overwrites existing units (§14.6.27 p.270): so OL24 goes first here.
+# parm10.dat (loaded by RNA.OL3) and parm19.dat (ff19SB) also define the DG/DT chi torsions of OL24
+# (OS-CT-N*-CK, OS-CT-N*-CM) with older values, and the later-loaded file wins (AmberTools
+# leaprc.water.tip3p relies on this; the manual does not say), so the OL24 frcmod is loaded again after
+# them. Check the result with ParmEd: check_topology.parmed in this folder.
+
+source leaprc.DNA.OL24             # [choice] DNA: OL24, the recommended DNA force field (§3.2.2 p.41); for OL21 use leaprc.DNA.OL21 here and ff-nucleic-OL21.frcmod below
+# source leaprc.RNA.OL3            # [choice] RNA: OL3 (Table 3.1 p.40); LJbb and the CH...O "hr" ParmEd fix are variants (§3.2.1 p.40)
+source leaprc.protein.ff19SB       # [choice] drop if there is no protein
+loadAmberParams ff-nucleic-OL24.frcmod   # OL24 chi again, after parm10.dat/parm19.dat (see above); drop if there is no DNA
+source leaprc.water.opc            # after the solute force fields (§3 p.33-34); OPC is common for RNA and improves DNA duplexes (§3.7.1 p.57)
+
+# Ions. §3.7 p.56 says the water leaprc files load only Joung/Cheatham monovalent ions and divalent ions need
+# an frcmod. In the AmberTools 26.0 files leaprc.water.opc loads frcmod.ionslm_126_opc, the Li/Merz 12-6 set
+# for OPC (-1 to +4; Mg2+: CM set). The manual recommends the 12-6 normal usage set for normal MD (§3.8 p.59-60).
+# Mg2+ is residue MG, atom MG in atomic_ions.lib; map other PDB names with addPdbResMap/addPdbAtomMap (§14.6.8-14.6.9 p.263-264).
+# [choice] 12-6 set, loaded explicitly (the same file leaprc.water.opc loads):
+# loadAmberParams frcmod.ionslm_126_opc
+# [choice] 12-6-4 set (§3.8 p.59-60): it replaces the 12-6 Na+ and Cl- too, so give all ion residues to ParmEd:
+#   add12_6_4 :MG,Na+,Cl- watermodel OPC, then outparm (§15.2.2.6 p.299, §15.2.2.38 p.315). PME only (§23.7.1 p.460).
+#   The Panteva et al. C4 terms for nucleic acids are recommended there, but the manual names no file for them (§3.8 p.60).
+# loadAmberParams frcmod.ionslm_1264_opc
+
+# [choice] version 3 PDB residue names: DA, DC, DG, DT for DNA; A, C, G, U for RNA (§3.2.3 p.41)
+sys = loadPdb na.pdb
+check sys                          # (§14.6.13 p.265)
+solvateOct sys OPCBOX 12.0         # [choice] (§14.6.42 p.276)
+# neutralize: random placement (§14.6.6 p.263); addIons instead puts the first cations between the phosphates (§14.6.5 p.262)
+addIonsRand sys Na+ 0
+# [choice] salt: ion counts for the target concentration; the manual points to Refs. 449 (SLTCAP) and 450 (§14.6.6 p.263)
+addIonsRand sys Na+ 20 Cl- 20
+saveAmberParm sys na_solv.parm7 na_solv.rst7    # (§14.6.35 p.272)
+savePdb sys na_solv.pdb
+quit

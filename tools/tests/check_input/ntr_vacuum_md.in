@@ -1,0 +1,7 @@
+vacuum MD with positional restraints: no PME, so no netfrc note
+ &cntrl
+  imin=0, ntb=0, igb=0, cut=20.0,
+  nstlim=1000, dt=0.002, ntc=2, ntf=2,
+  ntt=3, gamma_ln=2.0, temp0=300.0,
+  ntr=1, restraint_wt=10.0, restraintmask='!@H=',
+ /

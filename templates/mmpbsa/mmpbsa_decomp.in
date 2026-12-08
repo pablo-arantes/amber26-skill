@@ -1,0 +1,19 @@
+Per-residue decomposition with MM/GBSA (MMPBSA.py; decomposition requires sander, §40.3.1 p.957)
+# [choice] frames (§40.3.1 p.953-954)
+# [choice] strip_mask: solvent and ions to strip from the -sp trajectory; use the residue names in your topology.
+#   The manual prints the default as ":WAT:CL:CIO:CS:IB:K:LI:MG:NA:RB" (§40.3.1 p.954).
+&general
+  startframe=1, endframe=10000, interval=50,
+  verbose=1, keep_files=0,
+  strip_mask=":WAT:Na+:Cl-",
+/
+# [choice] igb and salt (§40.3.1 p.954-955)
+&gb
+  igb=5, saltcon=0.150,
+/
+# idecomp has no default and must be given: 1 or 2 per-residue, 3 or 4 pairwise (§40.3.1 p.957)
+# [choice] print_res: residues of the complex topology to print, e.g. the binding site (§40.3.1 p.957)
+# [choice] dec_verbose 0-3, default 0 (§40.3.1 p.957)
+&decomp
+  idecomp=1, print_res="1-300", dec_verbose=0,
+/

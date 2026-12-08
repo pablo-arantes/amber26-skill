@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.skill
+dist/
+# Built from your own copy of Amber26.pdf by tools/build_references.py. It holds the manual's text:
+# do not commit it.
+references/

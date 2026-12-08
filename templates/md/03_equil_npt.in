@@ -1,0 +1,17 @@
+Equilibration at constant pressure (density), solute restrained weakly
+ &cntrl
+  imin=0, irest=1, ntx=5,       ! restart: coordinates and velocities; ntx must be 5 when irest=1 (§23.6.2 p.434)
+  nstlim=250000, dt=0.002,      ! [choice] 500 ps (§23.6.6 p.437)
+  ntc=2, ntf=2,                 ! (§23.6.9 p.442, §23.7.1 p.458)
+  ntb=2, ntp=1,                 ! constant pressure, isotropic scaling (§23.7.1 p.458, §23.6.8 p.441)
+  barostat=2,                   ! Monte Carlo barostat; recommended on GPUs (§23.6.8 p.441, §24.6.6 p.510)
+  pres0=1.0,                    ! bar (§23.6.8 p.441)
+  cut=9.0,                      ! [choice] (§23.7.1 p.459)
+  ntt=3, gamma_ln=2.0, temp0=300.0, ig=-1,   ! [choice] (§23.6.7 p.438-440)
+  ntr=1, restraint_wt=1.0,      ! [choice] weaker restraints; drop them (ntr=0) in a last equilibration stage
+  restraintmask='!:WAT,Na+,Cl- & !@H=',  ! [choice] (§23.6.4 p.436, §25)
+  ntpr=5000, ntwx=5000, ntwr=50000, ioutfm=1,   ! [choice] (§23.6.3 p.434-435)
+ /
+ &ewald
+  netfrc=0,                     ! with ntr=1 (§23.6.4 p.436, §23.7.2 p.464)
+ /

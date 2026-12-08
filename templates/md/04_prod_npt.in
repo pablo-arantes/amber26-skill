@@ -1,0 +1,13 @@
+Production, NPT, 2 fs time step
+ &cntrl
+  imin=0, irest=1, ntx=5,       ! restart with velocities (§23.6.2 p.434)
+  nstlim=50000000, dt=0.002,    ! [choice] 100 ns (§23.6.6 p.437)
+  ntc=2, ntf=2,                 ! (§23.6.9 p.442, §23.7.1 p.458)
+  ntb=2, ntp=1, barostat=2, pres0=1.0,   ! [choice] NPT with the MC barostat (§23.6.8 p.441, §24.6.6 p.510); for NVT use ntb=1, ntp=0
+  cut=9.0,                      ! [choice] (§23.7.1 p.459)
+  ntt=3, gamma_ln=2.0, temp0=300.0, ig=-1,   ! [choice] (§23.6.7 p.438-440)
+  ntpr=5000, ntwx=5000,         ! [choice] (§23.6.3 p.434-435); GPU: 1000 or more is better (§24.6.6 p.509)
+  ntwr=500000,                  ! [choice] restart interval; pmemd defaults it to nstlim (§24.4 p.504)
+  ioutfm=1, ntxo=2,             ! NetCDF trajectory and restart (the defaults; §23.6.3 p.434-435)
+  iwrap=1,                      ! [choice] wrap coordinates into the primary box (§23.6.3 p.435)
+ /

@@ -1,0 +1,41 @@
+# LEaP: protein-ligand complex in OPC water, plus the dry complex, receptor and ligand
+# topologies that MMPBSA.py needs. Run: tleap -f protein_ligand.leap   (§14.7 p.280)
+# '#' starts a comment; LEaP ignores comments after commands (§14.7 p.280).
+# Pattern from the manual's MMPBSA example (§40.2.1 p.951), with the recommended
+# force fields: ff19SB + OPC + GAFF2 (§3 p.33; ff19SB with OPC: §3.1.1 p.34).
+
+source leaprc.protein.ff19SB
+source leaprc.water.opc            # load water after the protein force field (§3 p.33-34). §3.7 p.56 says it also loads the Joung/Cheatham
+                                   # monovalent ions; the AmberTools 26.0 file loads frcmod.ionslm_126_opc (Li/Merz 12-6, -1 to +4, incl. Mg2+)
+source leaprc.gaff2                # ligand force field (§3 p.33)
+
+# [choice] ligand from antechamber + parmchk2 (chapter 16): residue name LIG in the mol2, charges already derived (§40.2.1 p.951)
+loadAmberParams LIG.frcmod
+LIG = loadMol2 LIG.mol2
+
+# [choice] receptor without the ligand, prepared with pdb4amber (§13.4); protonation states and disulfides decided there
+receptor = loadPdb receptor.pdb
+# [choice] one bond line per disulfide (CYX pair), atoms as unit.residue.atom (§14.6.11 p.264)
+# bond receptor.6.SG receptor.127.SG
+
+complex = combine { receptor LIG } # keep ligand residues contiguous so MMPBSA.py can guess the masks (§40.2.1 p.951)
+check complex                      # (§14.6.13 p.265)
+
+# [choice] GB radii, written into every topology saved below (§14.6.40 p.274):
+#   mbondi2 for igb=2 or 5 (as in templates/mmpbsa/mmpbsa_gb_pb.in), bondi for igb=7, mbondi3 for igb=8, mbondi (default) for igb=1
+set default PBRadii mbondi2
+
+# Dry topologies from the same script, so charges, force field and radii match (§40.2.1 p.951)
+saveAmberParm LIG ligand.parm7 ligand.rst7
+saveAmberParm receptor receptor.parm7 receptor.rst7
+saveAmberParm complex complex.parm7 complex.rst7
+
+# [choice] truncated octahedron, 12 A from the solute to the box edge; solvateBox for a cuboid box (§14.6.42 p.276)
+solvateOct complex OPCBOX 12.0
+# [choice] neutralize: ion1 must be opposite in charge to the unit, so use Cl- if the complex is positive (§14.6.6 p.263)
+addIonsRand complex Na+ 0
+# [choice] salt: ion counts for the target concentration; the manual points to Refs. 449 (SLTCAP) and 450 (§14.6.6 p.263)
+addIonsRand complex Na+ 30 Cl- 30
+saveAmberParm complex complex_solv.parm7 complex_solv.rst7    # MD topology; HMR, if used, comes after this (templates/hmr/)
+savePdb complex complex_solv.pdb   # (§14.6.38 p.273)
+quit

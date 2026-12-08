@@ -1,0 +1,6 @@
+&colvar
+  cv_type = 'DISTANCE'
+  cv_ni = 2, cv_i = 15, 240
+  anchor_position = 0.0, 4.5, 4.5, 10.0
+  anchor_strength = 10.0, 10.0
+/

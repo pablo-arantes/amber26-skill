@@ -1,0 +1,33 @@
+# LEaP: membrane protein in a LIPID21 bilayer with OPC water. Run: tleap -f membrane.leap   (§14.7 p.280)
+# '#' starts a comment; LEaP ignores comments after commands (§14.7 p.280).
+#
+# Step 1, in the shell: pack the protein into a bilayer with packmol-memgen (§13.8 p.243-244), e.g.
+#   packmol-memgen --pdb protein.pdb --lipids POPC:CHL1 --ratio 4:1      [choice] lipids and ratio
+#   --distxy_fix or --dims set the box size (§13.8 p.243); --ppm orients the protein with OPM/PPM3, --pbc packs with periodic boundaries (§13.8 p.244)
+# The output PDB is converted to LIPID21 names by charmmlipid2amber.py (§13.8 p.243).
+# Simplest route: add "--parametrize --keep" and packmol-memgen runs LEaP itself and keeps the
+# leap.in it used, which you can edit (§13.8.1 p.245). Lysophospholipids, PI, cardiolipins and the
+# extra sterols need its parameter files, which that route loads (§13.8.1 p.245).
+# This file is the by-hand alternative for systems made of LIPID21 residues (Table 3.9 p.54).
+
+source leaprc.protein.ff19SB
+source leaprc.lipid21              # load order with the other Amber force fields should not matter (§3.6.1 p.54)
+WAT = OPC                          # residues named WAT in the PDB will be OPC (§3.7 p.56)
+source leaprc.water.opc            # after the protein force field (§3 p.33-34)
+# source leaprc.gaff2              # [choice] only with a ligand; then loadAmberParams/loadMol2 as in protein_ligand.leap
+
+# [choice] packed system: each lipid is sn-1 tail, head group, sn-2 tail residues followed by a TER card,
+# with no CONECT records (Table 3.10, §3.6.1 p.55)
+sys = loadPdb bilayer.pdb
+# [choice] box lengths in A of the packed system (§14.6.40 p.275)
+set sys box { 90.0 90.0 110.0 }
+check sys                          # (§14.6.13 p.265)
+saveAmberParm sys membrane.parm7 membrane.rst7    # (§14.6.35 p.272)
+savePdb sys membrane.pdb
+quit
+
+# MD notes for bilayers (§3.6 p.54): lipids are sensitive to the barostat and cutoff. Older advice was the
+# Berendsen barostat with a 10 A cutoff; Gomez et al. recommend an LJ force switch (fswitch, §23.7.1 p.459)
+# when using the Monte Carlo barostat. Anisotropic scaling (ntp=2) is meant for membranes; semi-isotropic
+# scaling (ntp=3) needs constant surface tension (csurften>0) and an orthogonal box (§23.6.8 p.441-442).
+# See templates/md/04_prod_npt_membrane.in.

@@ -1,0 +1,21 @@
+# LEaP: turn the residuegen/prepgen residue into an ff19SB residue library (Scenario 2, §3.1.1 p.35-36).
+# README step 5. Run once: tleap -f make_lib.leap > make_lib.log   (§14.7 p.280)
+# Delete an old XAA.lib first: saveOff adds to an existing file (§14.6.37 p.273).
+# [choice] XAA, CA, CE, N, C: residue name, C-alpha, link atom, head and tail atoms of your residue.
+
+source leaprc.protein.ff19SB        # ff19SB atom types and parameters (§3.1.1 p.34-36)
+loadAmberPrep XAA.prepin            # creates the UNIT XAA (§14.6.26 p.270)
+
+set XAA.1.CA type "XC"              # ff19SB C-alpha type; antechamber's Amber typing gives CT (§3.1.1 p.35-36; set: §14.6.40 p.275)
+set XAA head XAA.1.N                # loadPdb joins the tail of one residue to the head of the next (§14.6.40 p.276; §14.6.29 p.271)
+set XAA tail XAA.1.C
+set XAA.1 connect0 XAA.1.N          # first and second link atoms of the residue (§14.6.40 p.275)
+set XAA.1 connect1 XAA.1.C
+set XAA.1 connect2 XAA.1.CE         # third link atom: the atom bonded to the Cys SG; in amino acids connect2 is the S-S atom (§14.6.40 p.275)
+
+desc XAA                            # expect "Head atom: ... N" and "Tail atom: ... C" (§14.6.20 p.266)
+check XAA                           # integer total charge; missing ff19SB parameters of the free residue (§14.6.13 p.265)
+
+saveOff XAA XAA.lib                 # library for build_complex.leap (§14.6.37 p.273)
+saveMol2 XAA XAA_xc.mol2 1          # 1 = Amber atom types (XC included), input for parmchk2 (§14.6.36 p.273)
+quit

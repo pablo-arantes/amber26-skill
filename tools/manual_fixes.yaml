@@ -1,0 +1,106 @@
+# Hand fixes applied after splitting (tools/split_reference.py). Each fix must quote the converted
+# text exactly. Only for errors in the PDF text layer or conversion, never to change manual content.
+- file: 23b_sander_general_params.md
+  find: "&cntrl.cmmu can enter"
+  replace: "&cntrl. You can enter"
+  note: PDF text layer garbles "You" (p. 432)
+- file: 23b_sander_general_params.md
+  find: "set by name.cmsys is followed"
+  replace: "set by name. This is followed"
+  note: PDF text layer garbles "This" (p. 432)
+- file: 23b_sander_general_params.md
+  find: "commonlycmrdified"
+  replace: "commonly modified"
+  note: PDF text layer garbles "modified" (p. 432)
+- file: 31_nmr_refinement.md
+  find: "at mixing time \"imix\" `aexp(imix,ipeak)` Experimental target"
+  replace: "at mixing time \"imix\"\n- `aexp`: `(imix,ipeak)` Experimental target"
+  note: aexp starts a new flag entry at the top of p. 679; the converter joined it to ihp
+- file: 27a_ti.md
+  find: " `klambdaThe` exponent in Eq. Valid values are integers from 1 to 6 (default is 1). 27.4, below.\n<!-- page 556 -->"
+  replace: "\n<!-- page 556 -->\n- `klambda`: The exponent in Eq. 27.4, below. Valid values are integers from 1 to 6 (default is 1). *[Word order restored; the PDF prints \"klambdaThe exponent in Eq. Valid values are integers from 1 to 6 (default is 1). 27.4, below.\"]*"
+  note: klambda is its own flag entry at the top of p. 556; the PDF typesets name and text run together and out of order
+- file: 27a_ti.md
+  find: "\nmbar_states number of lambda windows considered.\n"
+  replace: "\n- `mbar_states`: number of lambda windows considered.\n"
+  note: The PDF sets mbar_states in body font, unlike its sibling flags ifmbar and mbar_lambda (p. 574)
+- file: 27a_ti.md
+  find: "\n`mbar_lambda` lambda windows simulated.\n"
+  replace: "\n- `mbar_lambda`: lambda windows simulated.\n"
+  note: Same flag list as ifmbar (p. 574)
+- file: 27a_ti.md
+  find: "- `For`: example, if you want to run mbar"
+  replace: "For example, if you want to run mbar"
+  note: The PDF typesets the word "For" as if it were a flag name (p. 574)
+- file: 27a_ti.md
+  find: "- `The`: options below have been deprecated."
+  replace: "The options below have been deprecated."
+  note: The PDF typesets the word "The" as if it were a flag name (p. 574)
+- file: 08_rism.md
+  find: "Increasing this number can sometimes help convergence.[293] `--maxstep step number` (Optional.)"
+  replace: "Increasing this number can sometimes help convergence.[293]\n\n`--maxstep step number` (Optional.)"
+  note: --maxstep starts its own option paragraph (p. 147); the converter joined it to --mdiis_restart
+- file: 02_installation.md
+  find: "You can enable CUDA in the CMake build system using - DCUDA=TRUE."
+  replace: "You can enable CUDA in the CMake build system using -DCUDA=TRUE."
+  note: -DCUDA=TRUE is broken after its "-" at a line end (p. 22); the line join added a space
+- file: 03_force_fields.md
+  find: "l e a p r c . p r o t e i n . ff19SB\n\nl e a p r c . p r o t e i n . ff14SB\n\n| l e a p r c . p r o t e i n . ff14SBonly | # This | i s | the | same as | l e a p r c . p r o t e i n . ff14SB , | but | w i l l | a d d i t i o n a l l y | load : |\n|---|---|---|---|---|---|---|---|---|---|\n| frcmod . ff99SB14 | ff99SB backbone |  |  | parameters | with ff14SB atom types |  |  |  |  |"
+  replace: "```\nleaprc.protein.ff19SB\nleaprc.protein.ff14SB\n\nleaprc.protein.ff14SBonly   # This is the same as leaprc.protein.ff14SB, but will additionally load:\nfrcmod.ff99SB14             ff99SB backbone parameters with ff14SB atom types\n```"
+  note: "Letter-spaced file listing in the PDF text layer (\"l e a p r c . p r o t e i n . ff19SB\", p. 34); rebuilt as the code listing it is"
+- file: 03_force_fields.md
+  find: "| frcmod . i o n s j c _ t i p 3 p | Joung / Cheatham | ion | parameters | f o r | TIP3P | water |\n|---|---|---|---|---|---|---|\n| frcmod . i o n s j c _ s p c e | same , but |  | f o r SPC / E water |  |  |  |\n\n<!-- page 59 -->\n\n| frcmod . i o n s j c _ t i p 4 p e w | same , but f o r | TIP4P /EW water |  |  |  |  |  |  |  |  |\n|---|---|---|---|---|---|---|---|---|---|---|\n| frcmod . ions1lm_126_tip3p | Li / Merz ion | parameters | f o r | +1 and −1 ions | in | TIP3P | water | (12 −6 normal | usage | s e t ) |\n| frcmod . ions1lm_126_spce | same , but | in SPC / E water |  |  |  |  |  |  |  |  |\n\nfrcmod . ions1lm_126_tip4pew same , but in TIP4P /EW water\n\n| frcmod . ions1lm_iod | Li / Merz ion | parameters f o r |  | +1 and −1 ions | in | TIP3P , SPC / E , |  | and TIP4P /EW waters |  | (12 |\n|---|---|---|---|---|---|---|---|---|---|---|\n| frcmod . ions234lm_126_tip3p | Li / Merz ion | parameters | f o r | +2 to +4 ions | in | TIP3P | water | (12 −6 normal | usage | s e t ) |\n| frcmod . ions234lm_126_spce | same , but | in SPC / E water |  |  |  |  |  |  |  |  |\n\nfrcmod . ions234lm_126_tip4pew same , but in TIP4P /EW water\n\n| frcmod . ions234lm_hfe_tip3p | Li / Merz ion | parameters | f o r | +2 to +4 ions | in | TIP3P | water | (12 −6 HFE s e t ) |\n|---|---|---|---|---|---|---|---|---|\n| frcmod . ions234lm_hfe_spce | same , but | in SPC / E water |  |  |  |  |  |  |\n\nfrcmod . ions234lm_hfe_tip4pew same , but in TIP4PEW water\n\n| frcmod . ions234lm_iod_tip3p | Li / Merz ion | parameters | f o r | +2 to +4 ions | in | TIP3P | water | (12 −6 IOD s e t ) |\n|---|---|---|---|---|---|---|---|---|\n| frcmod . ions234lm_iod_spce | same , but | in SPC / E water |  |  |  |  |  |  |\n\nfrcmod . ions234lm_iod_tip4pew same , but in TIP4P /EW water\n\n| frcmod . ions1lm_1264_tip3p | Li / Merz ion | parameters | f o r | −1 and +1 ions | in | TIP3P | water | (12−6−4 | s e t ) |\n|---|---|---|---|---|---|---|---|---|---|\n| frcmod . ions1lm_1264_spce | same , but | in SPC / E water |  |  |  |  |  |  |  |\n\nfrcmod . ions1lm_1264_tip4pew same , but in TIP4PEW water\n\n| frcmod . ions234lm_1264_tip3p | Li / Merz ion | parameters | f o r | +2 to +4 ions | in | TIP3P | water | (12−6−4 | s e t ) |\n|---|---|---|---|---|---|---|---|---|---|\n| frcmod . ions234lm_1264_spce | same , but | in SPC / E water |  |  |  |  |  |  |  |\n\nfrcmod . ions234lm_1264_tip4pew same , but in TIP4PEW water\n\n| frcmod . ionslm_126_opc3 | Li / Merz ion | parameters | f o r | −1 to +4 in OPC3 water | (12 −6 normal | usage | s e t ) |\n|---|---|---|---|---|---|---|---|\n| frcmod . ionslm_126_opc | same , but | in OPC water |  |  |  |  |  |\n| frcmod . ionslm_126_fb3 | same , but in | TIP3P−FB water |  |  |  |  |  |\n| frcmod . ionslm_126_fb4 | same , but in | TIP4P−FB water |  |  |  |  |  |\n| frcmod . ionslm_hfe_opc3 | Li / Merz ion | parameters | f o r | −1 to +4 in OPC3 water | (12 −6 HFE s e t ) |  |  |\n| frcmod . ionslm_hfe_opc | same , but | in OPC water |  |  |  |  |  |\n| frcmod . ionslm_hfe_fb3 | same , but in | TIP3P−FB water |  |  |  |  |  |\n| frcmod . ionslm_hfe_fb4 | same , but in | TIP4P−FB water |  |  |  |  |  |\n| frcmod . ionslm_iod_opc3 | Li / Merz ion | parameters | f o r | −1 to +4 in OPC3 water | (12 −6 IOD s e t ) |  |  |\n| frcmod . ionslm_iod_opc | same , but | in OPC water |  |  |  |  |  |\n| frcmod . ionslm_iod_fb3 | same , but in | TIP3P−FB water |  |  |  |  |  |\n| frcmod . ionslm_iod_fb4 | same , but in | TIP4P−FB water |  |  |  |  |  |\n| frcmod . ionslm_1264_opc3 | Li / Merz ion | parameters | f o r | −1 to +4 in OPC3 water | (12−6−4 s e t ) |  |  |\n| frcmod . ionslm_1264_opc | same , but | in OPC water |  |  |  |  |  |\n| frcmod . ionslm_1264_fb3 | same , but | in TIP3P−FB water |  |  |  |  |  |\n| frcmod . ionslm_1264_fb4 | same , but | in TIP4P−FB water |  |  |  |  |  |\n| atomic_ions . l i b | t o p o l o g i e s f o r | monoatomic | ions | ( new naming scheme ) |  |  |  |\n| ions94 . l i b | t o p o l o g i e s f o r | ions with the | old | naming scheme |  |  |  |"
+  replace: "```\nfrcmod.ionsjc_tip3p           Joung/Cheatham ion parameters for TIP3P water\nfrcmod.ionsjc_spce            same, but for SPC/E water\n```\n\n<!-- page 59 -->\n<!-- code block continues -->\n```\nfrcmod.ionsjc_tip4pew         same, but for TIP4P/EW water\n\nfrcmod.ions1lm_126_tip3p      Li/Merz ion parameters for +1 and -1 ions in TIP3P water (12-6 normal usage set)\nfrcmod.ions1lm_126_spce       same, but in SPC/E water\nfrcmod.ions1lm_126_tip4pew    same, but in TIP4P/EW water\nfrcmod.ions1lm_iod            Li/Merz ion parameters for +1 and -1 ions in TIP3P, SPC/E, and TIP4P/EW waters (12\n\nfrcmod.ions234lm_126_tip3p    Li/Merz ion parameters for +2 to +4 ions in TIP3P water (12-6 normal usage set)\nfrcmod.ions234lm_126_spce     same, but in SPC/E water\nfrcmod.ions234lm_126_tip4pew  same, but in TIP4P/EW water\nfrcmod.ions234lm_hfe_tip3p    Li/Merz ion parameters for +2 to +4 ions in TIP3P water (12-6 HFE set)\nfrcmod.ions234lm_hfe_spce     same, but in SPC/E water\nfrcmod.ions234lm_hfe_tip4pew  same, but in TIP4PEW water\nfrcmod.ions234lm_iod_tip3p    Li/Merz ion parameters for +2 to +4 ions in TIP3P water (12-6 IOD set)\nfrcmod.ions234lm_iod_spce     same, but in SPC/E water\nfrcmod.ions234lm_iod_tip4pew  same, but in TIP4P/EW water\n\nfrcmod.ions1lm_1264_tip3p     Li/Merz ion parameters for -1 and +1 ions in TIP3P water (12-6-4 set)\nfrcmod.ions1lm_1264_spce      same, but in SPC/E water\nfrcmod.ions1lm_1264_tip4pew   same, but in TIP4PEW water\n\nfrcmod.ions234lm_1264_tip3p   Li/Merz ion parameters for +2 to +4 ions in TIP3P water (12-6-4 set)\nfrcmod.ions234lm_1264_spce    same, but in SPC/E water\nfrcmod.ions234lm_1264_tip4pew same, but in TIP4PEW water\n\nfrcmod.ionslm_126_opc3        Li/Merz ion parameters for -1 to +4 in OPC3 water (12-6 normal usage set)\nfrcmod.ionslm_126_opc         same, but in OPC water\nfrcmod.ionslm_126_fb3         same, but in TIP3P-FB water\nfrcmod.ionslm_126_fb4         same, but in TIP4P-FB water\nfrcmod.ionslm_hfe_opc3        Li/Merz ion parameters for -1 to +4 in OPC3 water (12-6 HFE set)\nfrcmod.ionslm_hfe_opc         same, but in OPC water\nfrcmod.ionslm_hfe_fb3         same, but in TIP3P-FB water\nfrcmod.ionslm_hfe_fb4         same, but in TIP4P-FB water\nfrcmod.ionslm_iod_opc3        Li/Merz ion parameters for -1 to +4 in OPC3 water (12-6 IOD set)\nfrcmod.ionslm_iod_opc         same, but in OPC water\nfrcmod.ionslm_iod_fb3         same, but in TIP3P-FB water\nfrcmod.ionslm_iod_fb4         same, but in TIP4P-FB water\nfrcmod.ionslm_1264_opc3       Li/Merz ion parameters for -1 to +4 in OPC3 water (12-6-4 set)\nfrcmod.ionslm_1264_opc        same, but in OPC water\nfrcmod.ionslm_1264_fb3        same, but in TIP3P-FB water\nfrcmod.ionslm_1264_fb4        same, but in TIP4P-FB water\n\natomic_ions.lib               topologies for monoatomic ions (new naming scheme)\nions94.lib                    topologies for ions with the old naming scheme\n```\n\n*[This listing is letter-spaced in the PDF text layer (\"frcmod . i o n s j c _ t i p 3 p\"); spacing and the listing's minus signs are normalized here. The frcmod.ions1lm_iod line is cut off after \"(12\" in the PDF (p. 59).]*"
+  note: "Letter-spaced ion frcmod listing in the PDF text layer (pp. 58-59); rebuilt as a code listing from glyph positions"
+- file: 03_force_fields.md
+  find: "| l e a p r c . music | Adds atom |  | types and | loads | music . l i b |  | and music . dat |  |  |  |\n|---|---|---|---|---|---|---|---|---|---|---|\n| music . l i b | L ibrary | f o r | metal | s u r f a c e | atoms , | v i r t u a l | s i t e s , | and Drude | rod | p a r t i c l e s . |\n| music . dat | Parameters |  | f o r metal | surface , | Drude | rod | p a r t i c l e s | and LJ terms |  | with water . |"
+  replace: "```\nleaprc.music    Adds atom types and loads music.lib and music.dat\nmusic.lib       Library for metal surface atoms, virtual sites, and Drude rod particles.\nmusic.dat       Parameters for metal surface, Drude rod particles and LJ terms with water.\n```"
+  note: "Letter-spaced file listing in the PDF text layer (p. 61); rebuilt as a code listing"
+- file: 11b_qmmm_external.md
+  find: "  > **[Equation, PDF p.202; auto-extracted, check PDF]** cd xtb\n"
+  replace: "  cd xtb\n"
+  note: 'The line "cd xtb" is one of the listed commands (p. 202); the converter took the short indented line for an equation'
+- file: 10_quick.md
+  find: "**Grid spacing (Å)** Reweighting factor\n\n> **[Equation, PDF p.168; auto-extracted, check PDF]** 1.0 1.0\n\n| 0.95 | 1.11 |\n|---|---|\n"
+  replace: "| Grid spacing (Å) | Reweighting factor |\n|---|---|\n| 1.0 | 1.0 |\n| 0.95 | 1.11 |\n"
+  note: Table 10.1 header and first row (p. 168) were split off the table
+- file: 41_few.md
+  find: "\n> **[Equation, PDF p.979; auto-extracted, check PDF]** ]\n"
+  replace: "\n*[The PDF prints a stray \"]\" below this table (p. 979).]*\n"
+  note: 'A lone "]" under the table on p. 979 is not an equation'
+- file: 27c_abmd_smd_us.md
+  find: "- **DF_COM_DISTANCE:**: difference of distances between the center of mass of first two\n\n  | atom | groups | and | second | two | atom | groups. | The | `cv_i` | list | is | interpreted | as | a | list |\n  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n  | of | indexes | of | participating |  | atoms. | Zeros | separate | the | groups, |  | the last | zero | is | op- |\n  | tional. |  | eg: |  |  |  |  |  |  |  |  | `cv_i = a1,...,aN,0,b1,...bM,0,c1,...cL,0,d1,...,dK,0`, |  |  |  |\n\n  - `DF_COM_DISTANCE`: is `COM_DISTANCE(a1,...,aN,0,b1,...,bM) -` `COM_DISTANCE(c1,...cL,0,d1,...,dK)`.\n"
+  replace: '- **DF_COM_DISTANCE:**: difference of distances between the center of mass of first two atom groups and second two atom groups. The `cv_i` list is interpreted as a list of indexes of participating atoms. Zeros separate the groups, the last zero is optional. eg: `cv_i = a1,...,aN,0,b1,...bM,0,c1,...cL,0,d1,...,dK,0`, `DF_COM_DISTANCE` is `COM_DISTANCE(a1,...,aN,0,b1,...,bM) - COM_DISTANCE(c1,...cL,0,d1,...,dK)`.
+
+    '
+  note: Justified text of the DF_COM_DISTANCE item (p. 607) was converted into a word table; rebuilt from the PDF text
+- file: 41_few.md
+  find: '| The | following | flags | are | available | for | MD | setup. | Flags |  | and | corresponding |  | options | are |
+
+    |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+
+    | given. | Essential | flags | are | marked | in | bold | and | optional | ones | are | shown | in | normal | writ- |
+
+    | ing. | Statements | in "<" | and | ">" | brackets | denote |  | place holders. |  | For | example |  | input files | see |
+
+
+    '
+  replace: 'The following flags are available for MD setup. Flags and corresponding options are given. Essential flags are marked in bold and optional ones are shown in normal writing. Statements in "<" and ">" brackets denote place holders. For example input files see
+
+
+    '
+  note: Justified intro of 41.3.2 (p. 977) was converted into a word table; rebuilt from the PDF text
+- file: 41_few.md
+  find: "- **MDequil_batch_template <file>**: Absolute path and name of the batch template file for\n\n  | the equilibration. |  |  |  |  | This file should contain calls for all |  |  |\n  |---|---|---|---|---|---|---|---|\n  | equilibration `examples/input_info/equi.pbs`. Please adapt this file according to your needs, but keep the variables and the format in the section \"Fix variables\" and ensure that the line for job naming ends with \"-N\". | steps. | For | an | example | template | file | see |\n\n"
+  replace: '- **MDequil_batch_template <file>**: Absolute path and name of the batch template file for the equilibration. This file should contain calls for all equilibration steps. For an example template file see `examples/input_info/equi.pbs`. Please adapt this file according to your needs, but keep the variables and the format in the section "Fix variables" and ensure that the line for job naming ends with "-N".
+
+
+    '
+  note: The MDequil_batch_template description (p. 980) was converted into a table with its words out of order; rebuilt from the PDF text
+- file: 41_few.md
+  find: "- **MD_prod_batch_template <file>**: Absolute path and name of the batch template file for\n\n  | MD | production. | For | an | example | template | file | see |\n  |---|---|---|---|---|---|---|---|\n  | with \"-N\". | `examples/input_info/prod.pbs`. file according to the needs of your queuing system, but do not change anything from the section \"Fix variables\" up to the section \"Re-queue\" and ensure that the line for job naming ends |  |  |  | Please | adapt | this |\n\n"
+  replace: '- **MD_prod_batch_template <file>**: Absolute path and name of the batch template file for MD production. For an example template file see `examples/input_info/prod.pbs`. Please adapt this file according to the needs of your queuing system, but do not change anything from the section "Fix variables" up to the section "Re-queue" and ensure that the line for job naming ends with "-N".
+
+
+    '
+  note: The MD_prod_batch_template description (p. 980) was converted into a table with its words out of order; rebuilt from the PDF text

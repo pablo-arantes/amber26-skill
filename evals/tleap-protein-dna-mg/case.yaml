@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: tleap-protein-dna-mg
+expected_outcome: |
+  A tleap script that sources DNA.OL24, then ff19SB, then loads ff-nucleic-OL24.frcmod again and finally water.opc (water after the protein force field), loads or names an OPC Li/Merz ion frcmod for Mg2+, solvates in a truncated octahedron of OPCBOX with a 12 Å buffer, neutralizes with Na+, adds NaCl for 150 mM with the count explained, and saves with saveAmberParm; the answer names the Mg2+ set (in AmberTools 26 leaprc.water.opc already loads frcmod.ionslm_126_opc) and explains that the 12-6-4 set needs ParmEd add12_6_4.

@@ -1,0 +1,25 @@
+//respgen additional input for XAA (README step 4, route B): respgen ... -a XAA_resp.dat   (manual 16.3.6 p.337)
+//atom_ID = the atom's number in XAA_capped.ac; [choice] the numbers below are the README example atom order
+//predefined charges (CHARGE partial_charge atom_ID atom_name): ff19SB backbone values from amino19.lib
+CHARGE -0.415700 7 N
+CHARGE 0.271900 8 H
+CHARGE 0.597300 26 C
+CHARGE -0.567900 27 O
+//charge group (GROUP num_atom net_charge): the residue without its three caps, net charge 0
+GROUP 16 0.00000
+ATOM 7 N
+ATOM 8 H
+ATOM 9 CA
+ATOM 10 HA
+ATOM 11 CB
+ATOM 12 HB2
+ATOM 13 HB3
+ATOM 14 NG
+ATOM 15 HG
+ATOM 16 CD
+ATOM 17 OD
+ATOM 18 CE
+ATOM 19 HE2
+ATOM 20 HE3
+ATOM 26 C
+ATOM 27 O

@@ -1,0 +1,11 @@
+MMPBSA input with problems
+&general
+  star=1, endframe=100 interval=5,
+  verbose=2, # inline comment
+/
+&gb
+  igb=5, saltcon=0.150,
+/
+&decomp
+  dec_verbose=1,
+/

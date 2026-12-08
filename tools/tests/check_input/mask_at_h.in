@@ -1,0 +1,6 @@
+solvent relaxation: the mask keeps all hydrogens except those named H
+ &cntrl
+  imin = 1, maxcyc = 1000, ncyc = 500,
+  ntb = 1, ntr = 1, restraint_wt = 200.0,
+  restraintmask = '!:WAT & !@H',
+ /

@@ -1,0 +1,18 @@
+# ParmEd: quick checks of a topology built with nucleic_acid.leap (prints only; changes nothing).
+# Run: parmed -p na_solv.parm7 -i check_topology.parmed    (§15.2.1 p.296)
+# The expected values are those of the AmberTools 26.0 parameter files (not stated in the manual).
+# Drop the checks for residues your system does not have.
+#  1. ff19SB residue templates: internal amino acids have the alpha-carbon type XC (§3.1.1 p.34);
+#     CX means the ff14SB templates were used.
+printDetails :ALA@CA
+#  2. DNA OL24 chi of DG (O4'-C1'-N9-C8): four terms, periodicities 1-4, of 0.705, 1.065, 0.443 and
+#     0.256 kcal/mol (ff-nucleic-OL24.frcmod). A single 2.5 kcal/mol term of periodicity 1 is the
+#     parm10.dat/parm19.dat value: a file loaded later replaced the OL24 one.
+printDihedrals :DG@O4' :DG@C1' :DG@N9 :DG@C8
+#  3. ff19SB sulfur Lennard-Jones parameters (taken from gaff2, §3.1.1 p.35): atom types S and SH have
+#     LJ radius 1.9825 and depth 0.2824 (frcmod.ff19SB); 2.0000 and 0.2500 are the parm10.dat values.
+printDetails @%S,SH
+#  4. The Mg2+ ions: residue MG, type Mg2+, charge 2.0; LJ radius 1.3300 and depth 0.0072 with the
+#     12-6 set (frcmod.ionslm_126_opc), 1.4050 and 0.0165 with the 12-6-4 set (frcmod.ionslm_1264_opc).
+printDetails :MG
+quit

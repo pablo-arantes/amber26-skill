@@ -1,0 +1,16 @@
+Production, lipid bilayer (LIPID21), NPT with anisotropic pressure scaling
+ &cntrl
+  imin=0, irest=1, ntx=5,       ! restart with velocities (§23.6.2 p.434)
+  nstlim=50000000, dt=0.002,    ! [choice] 100 ns (§23.6.6 p.437); 4 fs needs HMR (templates/hmr/, 04_prod_npt_hmr.in)
+  ntc=2, ntf=2,                 ! (§23.6.9 p.442, §23.7.1 p.458)
+  ntb=2, ntp=2,                 ! anisotropic scaling, meant for membranes; orthogonal boxes only (§23.6.8 p.441)
+  barostat=1, taup=1.0,         ! [choice] Berendsen with a 10 A cutoff: the older lipid advice (§3.6 p.54); taup 1-5 ps (§23.6.8 p.442)
+  cut=10.0,                     ! [choice] (§3.6 p.54, §23.7.1 p.459)
+  ntt=3, gamma_ln=2.0, temp0=303.0, ig=-1,   ! [choice] (§23.6.7 p.438-440)
+  ntpr=5000, ntwx=5000, ntwr=500000,         ! [choice] (§23.6.3 p.434-435; pmemd ntwr default: §24.4 p.504)
+  ioutfm=1, ntxo=2, iwrap=1,    ! (§23.6.3 p.434-435)
+ /
+! [choice] Monte Carlo barostat instead: barostat=2 together with an LJ force switch, fswitch > 0 and below cut,
+!          as Gomez et al. recommend (§3.6 p.54, §23.7.1 p.459). The manual gives no fswitch value for lipids.
+! [choice] semi-isotropic scaling instead: ntp=3, csurften=3 (interfaces in the xy plane), gamma_ten=0.0,
+!          ninterface=2; this extends the Berendsen algorithm and needs ntb=2 and an orthogonal box (§23.6.8 p.441-442).

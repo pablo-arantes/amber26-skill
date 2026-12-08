@@ -1,0 +1,5 @@
+parm complex.parm7
+trajn prod.nc
+autoimage
+rms first :1-100@CA out rmsd.dat
+run

@@ -1,0 +1,4 @@
+trajectory analysis
+&cntrl
+  imin=5, maxcyc=1, ntx=1,
+/

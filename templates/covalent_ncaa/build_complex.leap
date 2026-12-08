@@ -1,0 +1,35 @@
+# LEaP: protein + peptide with a non-canonical residue (XAA) whose side chain is covalently bonded to a
+# protein Cys; ff19SB for every residue, including XAA (Scenario 2, §3.1.1 p.35-36), in OPC water.
+# README step 9. Run: tleap -f build_complex.leap   (§14.7 p.280)
+# Needs XAA.lib (make_lib.leap), XAA.frcmod, XAA_link.frcmod and frcmod.ff19SB_XAA (parametrize_ncaa.sh).
+
+source leaprc.protein.ff19SB         # protein force field first (§3.1.1 p.34-36)
+loadOff XAA.lib                      # residue library, C-alpha type XC (§3.1.1 p.36; §14.6.27 p.270)
+loadAmberParams XAA.frcmod           # parmchk2: missing terms of the residue (§16.1.2 p.330; §14.6.25 p.270)
+loadAmberParams XAA_link.frcmod      # parmchk2 on the capped model: terms across the XAA-Cys link (README step 6)
+loadAmberParams frcmod.ff19SB_XAA    # LEU CMAP applied to residues named XAA; after the residue frcmod, as in §3.1.1 p.36
+source leaprc.water.opc              # water after the protein force field (§3 p.33)
+
+# [choice] one PDB: protein chain, TER, peptide chain, TER (§13.3 p.239); the linked Cys named CYX, no HG
+# (§13.2 p.238); the NCAA named XAA with the atom names of XAA.lib; hydrogens LEaP cannot match removed
+# (pdb4amber -y, §13.4 p.240), LEaP builds them from the templates (§14.6.29 p.271)
+complex = loadPdb complex_amber.pdb  # residues are numbered 1..N in file order, whatever the PDB numbers (§14.6.29 p.271; §13.3 p.239)
+
+# [choice] the covalent link, atoms as unit.residue.atom with LEaP's residue numbers (§14.6.11 p.264).
+# Example: protein PDB residues 5-260 (256 residues, no gaps), then the peptide numbered from 1:
+#   Cys87 -> 87 - 5 + 1 = 83;  peptide residue 4 -> 256 + 4 = 260.
+bond complex.83.SG complex.260.CE
+# [choice] protein disulfides, one line per CYX pair
+# bond complex.6.SG complex.127.SG
+
+check complex                        # a long SG-CE bond here means wrong residue numbers; also missing parameters, total charge (§14.6.13 p.265)
+
+# [choice] truncated octahedron, 12 A from the solute to the box edge; solvateBox for a cuboid box (§14.6.42 p.276)
+solvateOct complex OPCBOX 12.0
+# [choice] neutralize: ion1 must be opposite in charge to the unit, so use Cl- if the complex is positive (§14.6.6 p.263)
+addIonsRand complex Na+ 0
+# [choice] salt: ion counts for the target concentration; the manual points to Refs. 449 (SLTCAP) and 450 (§14.6.6 p.263)
+addIonsRand complex Na+ 30 Cl- 30
+saveAmberParm complex complex_solv.parm7 complex_solv.rst7    # (§14.6.35 p.272); check it with check_ncaa.parmed
+savePdb complex complex_solv.pdb     # LEaP numbering, to check the link and the masks (§14.6.38 p.273)
+quit

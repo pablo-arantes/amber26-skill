@@ -1,0 +1,16 @@
+TI, relative free energy with softcore potentials, one lambda window (pmemd.cuda)
+ &cntrl
+  imin=0, irest=1, ntx=5,              ! [choice] each window starts from an equilibrated restart (§23.6.2 p.434)
+  nstlim=2500000, dt=0.002,            ! [choice] 5 ns per window (§23.6.6 p.437)
+  ntc=2, ntf=2,                        ! [choice] SHAKE; see tishake for bonds between common and softcore atoms (§27.1.7.5 p.570)
+  ntb=2, ntp=1, barostat=2, pres0=1.0, ! [choice] NPT (§23.6.8 p.441)
+  cut=9.0,                             ! [choice] (§23.7.1 p.459)
+  ntt=3, gamma_ln=2.0, temp0=300.0, ig=-1,   ! (§23.6.7 p.438-440)
+  ntpr=1000, ntwx=10000, ntwr=100000, ioutfm=1,   ! [choice] (§23.6.3 p.434-435)
+  icfe=1, ifsc=1,                      ! free energy on, softcore potentials on (§27.1.4 p.555, §27.1.6 p.559)
+  clambda=0.5,                         ! [choice] lambda of this window (§27.1.4 p.555)
+  timask1=':1', scmask1=':1',          ! [choice] atoms unique to V0 / its softcore atoms (§27.1.4.2 p.556, §27.1.6.2 p.560)
+  timask2=':2', scmask2=':2',          ! [choice] atoms unique to V1 / its softcore atoms (§27.1.8.3 p.572)
+  ifmbar=1, mbar_states=11,            ! [choice] energies at every lambda for MBAR (§27.1.9 p.574)
+  mbar_lambda=0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0,
+ /

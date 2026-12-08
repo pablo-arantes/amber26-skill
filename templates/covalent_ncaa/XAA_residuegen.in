@@ -1,0 +1,25 @@
+# residuegen input for XAA (README step 4, route A). Run: residuegen XAA_residuegen.in   (manual 16.4.3 p.339)
+# Keywords as in the manual's example (manual 16.4.3 p.339). ATOM_TYPE_SET, the type column of SEP_BOND and the
+# third SEP_BOND line come from $AMBERHOME/dat/antechamber/residuegen_sample.dat (AmberTools 26), not from
+# the manual, which says SEP_BOND "must show up no more than two times". [choice] values are the README example.
+#INPUT_FILE: ac file from the Gaussian output (parametrize_ncaa.sh step 3)
+INPUT_FILE      XAA_capped.ac
+#ATOM_TYPE_SET: Amber atom types, as for a modified residue (manual 16.1.1 p.329)
+ATOM_TYPE_SET   amber
+#CONF_NUM: one conformation; for more, concatenate their esp files into ESP_FILE (manual 16.4.3 p.339)
+CONF_NUM        1
+ESP_FILE        XAA_capped.esp
+#SEP_BOND: residue atom, cap atom, type (1 N-terminal side, -1 C-terminal side, 0 neither)
+SEP_BOND        N    CY    1
+SEP_BOND        C    NT   -1
+SEP_BOND        CE   SQ    0
+#NET_CHARGE: net charge of the residue without its caps
+NET_CHARGE      0
+#ATOM_CHARGE: backbone charges fixed to the ff19SB values in amino19.lib (the manual's example has N -0.4175)
+ATOM_CHARGE     N   -0.4157
+ATOM_CHARGE     H    0.2719
+ATOM_CHARGE     C    0.5973
+ATOM_CHARGE     O   -0.5679
+PREP_FILE:      XAA.prepin
+RESIDUE_FILE_NAME:      XAA.res
+RESIDUE_SYMBOL:         XAA

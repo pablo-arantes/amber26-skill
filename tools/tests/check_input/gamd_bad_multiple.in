@@ -1,0 +1,7 @@
+GaMD with ntcmd not a multiple of ntave
+&cntrl
+  imin=0, irest=0, ntx=1, nstlim=3000000, dt=0.002, ntc=2, ntf=2,
+  ntt=3, gamma_ln=2.0, temp0=300.0, cut=9.0,
+  igamd=3, iE=1, irest_gamd=0, ntcmd=1000001, nteb=1000000, ntave=50000,
+  ntcmdprep=200000, ntebprep=200000, sigma0P=6.0, sigma0D=6.0,
+/

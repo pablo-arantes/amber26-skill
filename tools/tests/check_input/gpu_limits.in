@@ -1,0 +1,5 @@
+options the GPU code does not support
+&cntrl
+  imin=0, nstlim=1000, dt=0.002, ntc=2, ntf=2, ntt=3, gamma_ln=2.0,
+  vlimit=20.0, nrespa=2, ibelly=1, bellymask=':1-10',
+/

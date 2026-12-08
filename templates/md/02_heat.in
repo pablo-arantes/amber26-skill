@@ -1,0 +1,21 @@
+Heating 0 -> 300 K at constant volume, solute restrained
+ &cntrl
+  imin=0, irest=0, ntx=1,       ! new MD run, coordinates only (§23.6.1 p.433, §23.6.2 p.434)
+  nstlim=50000, dt=0.002,       ! [choice] 100 ps; dt max .002 ps with SHAKE (§23.6.6 p.437)
+  ntc=2, ntf=2,                 ! SHAKE on bonds to H, their forces omitted (§23.6.9 p.442, §23.7.1 p.458)
+  ntb=1, cut=9.0,               ! constant volume; [choice] cutoff (§23.7.1 p.458-459)
+  ntt=3, gamma_ln=2.0,          ! Langevin; [choice] gamma_ln, the manual suggests ~2 to 5 ps^-1 (§23.6.7 p.438, p.440)
+  tempi=0.0, temp0=300.0,       ! [choice] start / target temperature in K (§23.6.7 p.439)
+  ig=-1,                        ! random seed from the clock (§23.6.7 p.439)
+  nmropt=1,                     ! read the &wt ramp below (§23.6.1 p.434, §23.9 p.468)
+  ntr=1, restraint_wt=5.0,      ! [choice] restraints, reference from -ref (§23.6.4 p.436)
+  restraintmask='!:WAT,Na+,Cl- & !@H=',  ! [choice] solute heavy atoms (§25)
+  ntpr=1000, ntwx=5000, ntwr=50000,      ! [choice] output intervals (§23.6.3 p.434-435); on GPUs keep >= 100 (§24.6.6 p.509)
+  ioutfm=1,                     ! NetCDF trajectory, the default (§23.6.3 p.435)
+ /
+ &ewald
+  netfrc=0,                     ! the manual says to set netfrc=0 with ntr=1 (§23.6.4 p.436, §23.7.2 p.464)
+ /
+ &wt type='TEMP0', istep1=0, istep2=40000, value1=0.0, value2=300.0, /   ! [choice] linear ramp over 80 ps (§23.9 p.468-470)
+ &wt type='TEMP0', istep1=40001, istep2=50000, value1=300.0, value2=300.0, /
+ &wt type='END', /

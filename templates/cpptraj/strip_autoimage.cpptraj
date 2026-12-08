@@ -1,0 +1,11 @@
+# cpptraj: image the production trajectory, strip water and ions, and write a dry trajectory plus
+# its topology. Run: cpptraj -i strip_autoimage.cpptraj   (command line: §38.2.1 p.726)
+# '#' starts a comment anywhere on a line; '\' continues a line (§38.2.2 p.728).
+
+parm complex_solv.parm7                 # [choice] the MD topology (§38.10.13 p.786)
+trajin prod.nc 1 last 10                # [choice] start, stop (or last), offset; one trajin line per file (§38.11.4 p.795)
+autoimage                               # center the first molecule, image the rest by molecule (§38.12.8 p.811)
+# [choice] membranes or other condensed systems: autoimage anchor <mask> moveanchor mode byvec (§38.12.8 p.811-812)
+strip :WAT,Na+,Cl- outprefix dry        # [choice] residue names as in your topology; writes dry.complex_solv.parm7 (§38.12.82 p.885)
+trajout prod_dry.nc                     # format from the file extension (§38.11.5 p.797)
+run                                     # (§38.9.13 p.773)

@@ -1,0 +1,5 @@
+typos and syntax
+&cntrl
+  imin=0, nstlim=1000, ntpp=1, restraintmask=:1-10, ntr=1, restraint_wt=5.0,
+/
+disang=dist.RST

@@ -1,0 +1,25 @@
+# ParmEd: checks of the topology from build_complex.leap (prints only; changes nothing). README step 10.
+# Run: parmed -p complex_solv.parm7 -i check_ncaa.parmed    (§15.2.1 p.296)
+# [choice] XAA, CE and CYX@SG: residue name, link atom and partner atom of your system.
+#
+# 1. Atom types and charges of the new residue (§15.2.2.44 p.316): CA has type XC (§3.1.1 p.35-36),
+#    the other atoms the types and charges of XAA.lib.
+printDetails :XAA
+# 2. Net charge of the residue (§15.2.2.35 p.313): an integer, 0.0 for the README example.
+netCharge :XAA
+# 3. The covalent link (§15.2.2.43 p.316): exactly one bond, XAA@CE to the SG of the linked CYX.
+printBonds :XAA@CE :CYX@SG
+# 4. Angles and dihedrals across the link (§15.2.2.42 p.316, §15.2.2.45 p.316): CD-CE-SG, CE-SG-CB and the
+#    dihedrals about CE-SG all need real parameters, with no zero force constant left from an "ATTN" line.
+printAngles :XAA@CD :XAA@CE :CYX@SG
+printAngles :XAA@CE :CYX@SG :CYX@CB
+printDihedrals :XAA :XAA@CE :CYX@SG :CYX
+# 5. Dihedrals through the C-alpha (§15.2.2.45 p.316): the phi (C-N-CA-C) and psi (N-CA-C-N) terms
+#    have zero barriers (or are absent), because ff19SB uses the CMAP for them (§3.1.1 p.35).
+printDihedrals :XAA@CA
+# 6. CMAP terms (§15.2.2.47 p.316; flag format: ambermd.org/FileFormats.php): one row should hold the
+#    atom number of XAA@CA (from step 1) as its third atom, which shows that frcmod.ff19SB_XAA was applied.
+printInfo CMAP_INDEX
+# 7. Total charge after neutralization (§15.2.2.35 p.313): 0.0.
+netCharge
+quit

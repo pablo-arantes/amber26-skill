@@ -1,0 +1,19 @@
+LiGaMD_Dual (igamd=11): serial pmemd.cuda only; values from the manual's LiGaMD_Dual sample (§26.3.8 p.533)
+ &cntrl
+  imin=0, irest=1, ntx=5,              ! [choice] (§23.6.2 p.434)
+  nstlim=30000000, dt=0.002,           ! [choice] must cover ntcmd + nteb + production steps
+  ntc=2, ntf=2, tol=0.000001,          ! (§23.6.9 p.442, §23.7.1 p.458)
+  iwrap=1, ntb=1, cut=8.0,             ! [choice] (§26.3.8 p.532)
+  ntt=3, gamma_ln=2.0, temp0=300.0, ig=-1,   ! see the note on gamma_ln in gamd_dual.in (§23.6.7 p.438)
+  ntpr=1000, ntwx=1000, ntwr=500000, ntxo=2, ioutfm=1,   ! [choice] (§23.6.3 p.434-435, §24.6.6 p.509)
+  igamd=11, irest_gamd=0,              ! boost on the bound ligand's non-bonded energy + the rest of the system (§26.3.6 p.528)
+  ntcmd=700000, nteb=27300000, ntave=140000,     ! [choice] manual sample values; multiples of ntave (§26.3.6 p.529)
+  ntcmdprep=280000, ntebprep=280000,   ! [choice] (§26.3.6 p.528-529)
+  sigma0P=4.0, sigma0D=6.0,            ! [choice] (§26.3.6 p.529)
+  iEP=2, iED=1,                        ! [choice] threshold energy for the first / second boost (§26.3.6 p.528)
+  icfe=1, ifsc=1, gti_cpu_output=0, gti_add_sc=1,   ! as in the manual's sample (§26.3.8 p.533; gti_*: §27.1.7)
+  timask1=':225', scmask1=':225',      ! [choice] the bound ligand (§26.3.6 p.529)
+  timask2='', scmask2='',
+  ibblig=1, nlig=10,                   ! [choice] boost the bound ligand selectively out of nlig ligand copies (§26.3.6 p.529-530)
+  atom_p=2472, atom_l=4, dblig=3.7,    ! [choice] protein atom, ligand atom and cutoff (A) that define "bound" (§26.3.6 p.530)
+ /

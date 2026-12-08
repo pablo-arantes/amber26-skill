@@ -1,0 +1,7 @@
+positional restraints, minimization
+&cntrl
+  imin=1, maxcyc=1000, ncyc=500, ntr=1, restraint_wt=10.0, restraintmask=':1-100&!@H=',
+/
+&ewald
+  netfrc=0,
+/

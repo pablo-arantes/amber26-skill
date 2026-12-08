@@ -1,0 +1,18 @@
+GaMD dual boost (igamd=3): cMD, GaMD equilibration and production in one pmemd.cuda run
+ &cntrl
+  imin=0, irest=1, ntx=5,              ! [choice] continue from an equilibrated restart (the manual's sample uses irest=0, ntx=1) (§23.6.2 p.434)
+  nstlim=17000000, dt=0.002,           ! [choice] must cover ntcmd + nteb + production steps (manual sample: 17,000,000; §26.3.8 p.532)
+  ntc=2, ntf=2, tol=0.000001,          ! (§23.6.9 p.442, §23.7.1 p.458)
+  iwrap=1, ntb=1, cut=8.0,             ! [choice] NVT as in the manual's sample (§26.3.8 p.532)
+  ntt=3, gamma_ln=2.0, temp0=300.0,    ! gamma_ln is not in the manual's sample: with its default 0, ntt=3 is the same as ntt=0 (§23.6.7 p.438)
+  ig=-1,                               ! (§23.6.7 p.439)
+  ntpr=1000, ntwx=1000, ntwr=500000,   ! [choice] gamd.log is written every ntwx steps (§26.3.6 p.527); GPU: >= 100 (§24.6.6 p.509)
+  ntxo=2, ioutfm=1,                    ! NetCDF output (§23.6.3 p.434-435)
+  igamd=3,                             ! [choice] dual boost: dihedral + total potential (§26.3.6 p.527-528)
+  iE=1,                                ! [choice] 1: E = Vmax (lower bound), 2: upper bound (§26.3.6 p.528)
+  irest_gamd=0,                        ! new GaMD run; 1 reads gamd-restart.dat and sets ntcmd = nteb = 0 (§26.3.6 p.529)
+  ntcmdprep=200000, ntcmd=1000000,     ! cMD preparation / statistics steps (defaults; §26.3.6 p.528-529)
+  ntebprep=200000, nteb=1000000,       ! GaMD equilibration preparation / statistics steps (defaults; §26.3.6 p.529)
+  ntave=50000,                         ! [choice] about 4 x the number of atoms; the four step counts above must be multiples of it (§26.3.6 p.529)
+  sigma0P=6.0, sigma0D=6.0,            ! upper limits of the boost std. dev., kcal/mol (defaults; §26.3.6 p.529)
+ /

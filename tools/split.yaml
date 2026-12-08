@@ -1,0 +1,72 @@
+# Chapter -> reference file mapping (approved 2026-12-05, docs/split-proposal.md).
+# Each entry: file name and the manual sections it holds. A chapter with a single file takes all of it.
+# "sections: [a, b]" = from section a to section b inclusive (level-2 numbers, e.g. 23.6).
+# "files: [...]" splits the given sections into that many files of similar size, cutting only at level-3 headings;
+# "cuts: [...]" pins the cut points (the level-3 sections where the 2nd, 3rd, ... file start).
+chapters:
+  1:  [{file: 01_introduction.md}]
+  2:  [{file: 02_installation.md}]
+  3:  [{file: 03_force_fields.md}]
+  4:  [{file: 04_gbsa.md}]
+  5:  [{file: 05_gbnsr6.md}]
+  6:  [{file: 06_pbsa.md}]
+  7:  [{file: 07_torch_pbsa.md}]
+  8:  [{file: 08_rism.md}]
+  9:  [{file: 09_sqm.md}]
+  10: [{file: 10_quick.md}]
+  11:
+    - {file: 11a_qmmm_builtin.md, sections: ["11.1", "11.1"]}
+    - {file: 11b_qmmm_external.md, sections: ["11.2", "11.6"]}
+    - {file: 11c_qmmm_advanced.md, sections: ["11.7", "11.11"]}
+  12: [{file: 12_external_library.md}]
+  13: [{file: 13_pdb_preparation.md}]
+  14: [{file: 14_leap.md}]
+  15:
+    - {file: 15a_parm_files.md, sections: ["15.1", "15.1"]}
+    - {file: 15b_parmed.md, sections: ["15.2", "15.2"]}
+  16: [{file: 16_antechamber.md}]
+  17: [{file: 17_paramfit.md}]
+  18: [{file: 18_mdgx.md}]
+  19: [{file: 19_pymsmt.md}]
+  20: [{file: 20_pyresp.md}]
+  21: [{file: 21_crystal.md}]
+  22: [{file: 22_proprep.md}]
+  23:
+    - {file: 23a_sander_intro.md, sections: ["23.1", "23.5"]}
+    - {file: 23b_sander_general_params.md, sections: ["23.6", "23.6"]}
+    - {file: 23c_sander_potential_params.md, sections: ["23.7", "23.8"]}
+    - {file: 23d_sander_other.md, sections: ["23.9", "23.14"]}
+  24: [{file: 24_pmemd.md}]
+  25: [{file: 25_masks.md}]
+  26: [{file: 26_sampling.md}]
+  27:
+    - {file: 27a_ti.md, sections: ["27.1", "27.2"]}
+    - {file: 27b_lie_remd.md, sections: ["27.3", "27.4"]}
+    - {file: 27c_abmd_smd_us.md, sections: ["27.5", "27.5"]}
+    - {file: 27d_jarzynski_emil.md, sections: ["27.6", "27.8"]}
+  28: [{file: 28_constant_ph.md}]
+  29: [{file: 29_constant_redox.md}]
+  30: [{file: 30_continuous_cph.md}]
+  31: [{file: 31_nmr_refinement.md}]
+  32: [{file: 32_cryoem_fret.md}]
+  33: [{file: 33_les.md}]
+  34: [{file: 34_gem_pmemd.md}]
+  35: [{file: 35_ai_ml.md}]
+  36: [{file: 36_nab.md}]
+  37: [{file: 37_mdout_ambpdb.md}]
+  38:
+    - {file: 38a_cpptraj_basics.md, sections: ["38.1", "38.6"]}
+    - {file: 38b_cpptraj_build_coords.md, sections: ["38.7", "38.8"]}
+    - {file: 38c_cpptraj_general_topology.md, sections: ["38.9", "38.10"]}
+    - {file: 38d_cpptraj_trajectory.md, sections: ["38.11", "38.11"]}
+    - {files: [38e_cpptraj_actions_1.md, 38f_cpptraj_actions_2.md, 38g_cpptraj_actions_3.md], sections: ["38.12", "38.12"], cuts: ["38.12.39", "38.12.58"]}
+    - {files: [38h_cpptraj_analysis_1.md, 38i_cpptraj_analysis_2.md], sections: ["38.13", "38.14"], cuts: ["38.13.19"]}
+  39: [{file: 39_pytraj.md}]
+  40: [{file: 40_mmpbsa.md}]
+  41: [{file: 41_few.md}]
+  42: [{file: 42_bar_pbsa.md}]
+  43: [{file: 43_edgembar.md}]
+  44: [{file: 44_ndfes.md}]
+  45: [{file: 45_saxs.md}]
+  46: [{file: 46_moft.md}]
+  bibliography: [{file: 99_bibliography.md}]

@@ -1,0 +1,5 @@
+restrained MD without netfrc=0
+&cntrl
+  imin=0, nstlim=1000, dt=0.002, ntc=2, ntf=2, ntt=3, gamma_ln=2.0,
+  ntr=1, restraint_wt=5.0, restraintmask=':1-100@CA',
+/

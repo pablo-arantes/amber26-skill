@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: gamd-dual-boost-hmr
+expected_outcome: |
+  A complete pmemd.cuda mdin for dual-boost GaMD (igamd=3) with dt=0.004 and SHAKE on the HMR topology, ntave about four times the atom count with every stage length a multiple of it, nstlim covering the GaMD stages plus 500 ns of production, an active thermostat, consistent irest/ntx, a pmemd.cuda run command, and restart advice using irest_gamd=1 with gamd-restart.dat.

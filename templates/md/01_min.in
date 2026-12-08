@@ -1,0 +1,12 @@
+Minimization, explicit solvent (PME), positional restraints on the solute
+ &cntrl
+  imin=1,                       ! minimization (§23.6.1 p.433)
+  maxcyc=5000,                  ! [choice] total cycles (§23.6.5 p.437)
+  ncyc=2500,                    ! [choice] steepest-descent cycles before switching to conjugate gradient (ntmin=1, the default; §23.6.5 p.437)
+  ntb=1,                        ! constant volume, periodic (§23.7.1 p.458)
+  cut=9.0,                      ! [choice] nonbonded cutoff in A; default 8.0 when igb=0 (§23.7.1 p.459)
+  ntr=1,                        ! positional restraints; reference coordinates from -ref (§23.6.4 p.436, §23.2 p.429)
+  restraint_wt=10.0,            ! [choice] kcal/mol/A^2 (§23.6.4 p.436)
+  restraintmask='!:WAT,Na+,Cl- & !@H=',  ! [choice] solute heavy atoms; mask syntax in §25 (edit residue names)
+  ntpr=100,                     ! energies to mdout every ntpr steps (§23.6.3 p.434)
+ /

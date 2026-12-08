@@ -1,0 +1,535 @@
+# Additions and errata for references/flags.json (read by tools/build_flags.py).
+#
+# add:    variables the manual defines only in running text, not in a flag list. Descriptions are
+#         never typed here: each `text` regex is searched in the reference file and the match
+#         (markup removed) becomes the description, so it stays verbatim. A `default` must occur in
+#         that text or the build reports a problem.
+# errata: misprinted flag labels. `printed` is the label as printed; `name` is the spelling the
+#         manual uses everywhere else (running text, sample inputs). The printed form is kept as an
+#         alias and in printed_as; `note` says what the evidence is.
+# absorb_values: flag-like items that are really the allowed values of another variable.
+# prose_scan: see the comment above that section.
+# sample_notes: notes for names that appear only in the manual's sample inputs (see build_flags.py).
+
+add:
+  - name: emil_do_calc
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 27d_jarzynski_emil.md
+    text: 'To call EMIL, set \*“emil_do_calc” = 1\* in the main input file[^.]*\.'
+  - name: emil_sc
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 27d_jarzynski_emil.md
+    text:
+      - 'To help achieve this without artifacts, the \*emil_sc\* option is available \(pmemd only\)[^.]*\.'
+      - '\*icfe = 1\* and \*ifsc = 1\* must be set if \*emil_sc = 1\*\.|icfe = 1[^.]*emil_sc[^.]*\.'
+      - 'When \*emil_sc=0\* \(the default\)[^.]*\.'
+    default: 0
+  - name: [emil_paramfile, emil_logfile, emil_model_infile, emil_model_outfile]
+    program: mdin
+    kind: namelist_variable
+    context: "&emil_cntrl"
+    file: 27d_jarzynski_emil.md
+    text: 'The variables \*emil_paramfile\* and \*emil_logfile\* are paths.*?no output model will be saved\.'
+  - name: exchange_freq
+    program: mdin
+    kind: namelist_variable
+    context: "&bbmd"
+    file: 27c_abmd_smd_us.md
+    text: 'Within the first replica `&bbmd` namelist the following additional entries are recognized: `exchange_freq` number of `MD` steps between the exchange attempts\.'
+  - name: cv_type
+    program: mdin
+    kind: namelist_variable
+    context: "&colvar"
+    file: 27c_abmd_smd_us.md
+    text:
+      - 'A reaction coordinate is defined in the `colvar` namelist in a separate file\..*?\(the number of'
+      - 'integers is defined by `cv_ni`\)\. For some types of reaction coordinates.*?defined by `cv_nr`\.'
+  - name: [cv_i, cv_ni, cv_r, cv_nr]
+    program: mdin
+    kind: namelist_variable
+    context: "&colvar"
+    file: 27c_abmd_smd_us.md
+    text:
+      - 'This section must contain a `cv_type` keyword.*?\(the number of'
+      - 'integers is defined by `cv_ni`\)\. For some types of reaction coordinates.*?defined by `cv_nr`\.'
+  - name: [gti_cut_sc_on, gti_cut_sc_off]
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 27a_ti.md
+    text: 'where \*W\*\(\*ri j\*\) is a switching function with value of 1 when \*rij\*< gti_cut_sc_on[^.]*\.'
+  - name: iextpot
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 12_external_library.md
+    text: 'Add the flag `iextpot=1` into the main namelist `&cntrl` in your mdin file\.[^\n]*'
+  - name: extprog
+    program: mdin
+    kind: namelist_variable
+    context: "&extpot"
+    file: 12_external_library.md
+    text: 'Add a new namelist called `&extpot` into the mdin file\. This namelist contains input parameters that control which external library is in use[^.]*\.'
+    note: "Documented by example only: extprog='mbx' (sec. 12.2), extprog='kmmd' (sec. 35.1.2)."
+  - name: json
+    program: mdin
+    kind: namelist_variable
+    context: "&extpot"
+    file: 12_external_library.md
+    text:
+      - 'In the case of MBX, you have to specify the name of the json file that controls MBX\.'
+      - 'The format of the ’json’ file depends on the particular external library[^\n]*'
+  - name: [igr1, igr2, igr3, igr4, igr5, igr6, igr7, igr8]
+    program: NMR restraint file
+    kind: namelist_variable
+    context: "&rst"
+    file: 31_nmr_refinement.md
+    text: '(?m)(?<=i\.\.1=1→200 )If IAT\(n\) < 0, then IGRn\(\) gives the atoms[^\n]*'
+    printed_as: "igr1(i),i=1→200, igr2(i),i=1→200, ... igr8(i),i=1→200"
+  - name: [grnam1, grnam2, grnam3, grnam4, grnam5, grnam6, grnam7, grnam8]
+    program: NMR restraint file
+    kind: namelist_variable
+    context: "&rst"
+    file: 31_nmr_refinement.md
+    text: '(?m)(?<=grnam8\(i\),i=1→200 )If group input is being specified[^\n]*'
+    printed_as: "grnam1(i),i=1→200, grnam2(i),i=1→200, ... grnam8(i),i=1→200"
+
+  - name: iamd
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 26_sampling.md
+    text: 'The implementation includes the possibility of boosting independently only the torsional terms.*?\(\*iamd\*=3\)\.'
+    values:
+      - {value: 1, text: 'or the whole potential at once \(\*iamd\*=1\)'}
+      - {value: 2, text: 'boosting independently only the torsional terms of the potential \(\*iamd\*=2\)'}
+      - {value: 3, text: 'boost the whole potential with an extra boost to the torsions\(\*iamd\*=3\)'}
+  - name: amdlag
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 26_sampling.md
+    text: 'Our present implementation also allows the user to delay \(or lag\) the boosting a number of steps[^.]*\.'
+  - name: [EthreshD, alphaD, EthreshP, alphaP]
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 26_sampling.md
+    text: 'Additional parameters are specified by the following variables: \*EthreshD\*.*?\(α\*P\*\)\.'
+    note: "Section 26.2.3 shows how to estimate them from a short conventional MD run; the sample input is in 26.2.4."
+  - name: -amdlog
+    program: sander / pmemd
+    kind: cli_option
+    context: command-line
+    file: 26_sampling.md
+    text: 'The name of the log file can be set to a user defined name by using the command line option -amdlog when running Amber\.'
+  - name: -gamd
+    program: pmemd
+    kind: cli_option
+    context: command-line
+    file: 26_sampling.md
+    text: 'All the information generated by GaMD, necessary for reweighing.*?command line option \*-gamd\* when running Amber\.'
+  - name: icnstph
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 28_constant_ph.md
+    text:
+      - 'In the mdin file, you must set \*icnstph\*=1 to turn on constant pH in implicit solvent\.'
+      - 'Notice that the value of `icnstph` is 2, which indicates that CpHMD should be run in explicit solvent\.'
+    values:
+      - {value: 1, text: 'set \*icnstph\*=1 to turn on constant pH in implicit solvent'}
+      - {value: 2, text: 'the value of `icnstph` is 2, which indicates that CpHMD should be run in explicit solvent'}
+  - name: solvph
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 28_constant_ph.md
+    text: '\*solvph\* is used to set the solvent pH value\.'
+  - name: ntcnstph
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 28_constant_ph.md
+    text: 'You must also specify the period for Monte Carlo steps, \*ntcnstph\*.*?for each residue\.'
+  - name: ntrelax
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 28_constant_ph.md
+    text: 'there is an additional parameter, \*ntrelax\*, that defines the number of solvent relaxation steps[^.]*\.'
+  - name: icnste
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 29_constant_redox.md
+    text:
+      - 'In the mdin file, you must set \*icnste\*=1 to turn on constant Redox Potential in implicit solvent\.'
+      - 'Notice that the value of `icnste` is 2, which indicates that constant Redox Potential MD should be run in explicit solvent\.'
+    values:
+      - {value: 1, text: 'set \*icnste\*=1 to turn on constant Redox Potential in implicit solvent'}
+      - {value: 2, text: 'the value of `icnste` is 2, which indicates that constant Redox Potential MD should be run in explicit solvent'}
+  - name: solve
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 29_constant_redox.md
+    text: '\*solve\* is the variable used to set the solvent Redox Potential and should be given in units of Volts\.'
+  - name: ntcnste
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 29_constant_redox.md
+    text: 'You must also specify the period for Monte Carlo redox state change attempts, \*ntcnste\*\..*?for each residue\.'
+  - name: ntrelaxe
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 29_constant_redox.md
+    text: 'The `ntrelaxe` flag will run solvent relaxation dynamics \(in which the non-solvent is held fixed\) for 200 steps\.'
+    note: "The manual describes it only through its sample input (ntrelaxe=200)."
+  - name: iphmd
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 30_continuous_cph.md
+    text: 'Continuous constant pH MD can be performed in three modes: implicit solvent \(iphmd=1.*?all-atom \(iphmd=3\)\.'
+    values:
+      - {value: 1, text: 'implicit solvent \(iphmd=1, only available in CPU\)'}
+      - {value: 2, text: 'hybrid solvent \(iphmd=2\)'}
+      - {value: 3, text: 'all-atom \(iphmd=3\)'}
+  - name: jar
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 27d_jarzynski_emil.md
+    text:
+      - 'To set up a SMD run, set the \*jar\* variable in the &cntrl namelist to 1\.[^.]*\.'
+      - '\(Note that \*jar=1\* internally sets \*nmropt=1\*\.\)'
+  - name: [do_dir, do_rec, do_adj, do_self, do_bond, do_cbond, do_angle, do_ephi, do_xconst, do_cap]
+    program: mdin
+    kind: namelist_variable
+    context: "&debugf"
+    file: 23d_sander_other.md
+    text: 'These are flags which turn on or off the subroutines they refer to\..*?fine tune a test of forces, accuracy, etc\.'
+    default: 1
+    default_evidence: "The defaults are one."
+  - name: [ala, arg, asn, asp, cys, gln, glu, gly, his, hip, ile, leu, lys, met, phe, pro, ser, thr, triptophan, tyr, valine, bb]
+    program: mdin
+    kind: namelist_variable
+    context: "&cntrl"
+    file: 04_gbsa.md
+    text: 'where the last entries \(from \*ala\* to \*bb\*\) are the group transfer free energies[^.]*\.'
+    note: "GTFE input (sec. 4.3.1). Names as printed in the sample input, which spells out 'triptophan' and 'valine'; no other list is given."
+
+  # --- pype-resp.py input keywords defined in running text (sec. 20.4); the rest come from its code blocks
+  - name: MOL_n
+    program: pype-resp.py
+    kind: keyword
+    context: "input file (-Molecule defintion section-)"
+    syntax: "MOL_n      = substring"
+    file: 20_pyresp.md
+    text: 'where \*n\* is an integer \(1-based indexing\) corresponding to the assigned molecule index and \*substring\* is a substring matching the input filename of the target molecule\.'
+  - name: MOL_n_CON_m
+    program: pype-resp.py
+    kind: keyword
+    context: "input file (-Constraint group defintion section-)"
+    syntax: "MOL_n_CON_m   = ATOM_IDENTIFIER : GROUP_CHARGE (float)"
+    file: 20_pyresp.md
+    text: 'where \*n\* is an integer \(1-based indexing\) corresponding to the index assigned in the molecule definition section and \*m\* is an integer.*?constrained to a charge other than zero\.'
+  - name: EQUATE
+    program: pype-resp.py
+    kind: keyword
+    context: "input file (-Atom equivalency defintion section-)"
+    syntax: "EQUATE = MOL_n ATOM_IDENTIFIER ; MOL_m ATOM_IDENTIFIER ; ..."
+    file: 20_pyresp.md
+    text: 'where \*n\* and \*m\* are integers \(1-based indexing\) corresponding to the indices assigned inthe molecule definition section.*?single atom in the target molecule\.'
+  - name: INTER_CON_GROUP_n
+    printed_as: INTER_CON_GROUP
+    program: pype-resp.py
+    kind: keyword
+    context: "input file"
+    file: 20_pyresp.md
+    text: '\*pype-resp\.py\* distinguishes between intra- and intermolecular charge constraints\. A constraint group that is not referenced by an `INTER_CON_GROUP` definition is treated as an intramolecular charge constraint'
+  - name: NCPUS
+    program: pype-resp.py
+    kind: keyword
+    context: "input file"
+    file: 20_pyresp.md
+    text: 'Parallelism can be controlled via the `NCPUS` keyword \(default: 1\)\..*?QUICK versions\.'
+    default: 1
+    default_evidence: "(default: 1)"
+  - name: TEST_SMARTS
+    program: pype-resp.py
+    kind: keyword
+    context: "input file"
+    file: 20_pyresp.md
+    text: 'It can be invoked by setting the `TEST_SMARTS` keyword to `True` in the input file along with valid definitions for charge\s+constraint groups or atom equivalency statements'
+  - name: POLAR_FILE
+    program: pype-resp.py
+    kind: keyword
+    context: "input file"
+    file: 20_pyresp.md
+    text: 'They can be set through the corresponding input file keywords \(`CHARGE_MODEL`,`POLAR_FILE`,`DAMP`, etc\.\)\.'
+  - name: wtmol
+    program: "RESP input (py_resp.py)"
+    kind: keyword
+    context: "RESP input file (-i) (-3rd line-)"
+    file: 20_pyresp.md
+    text: 'wtmol\s+relative weight for the structure if multiple structure fit\s+\(1\.0 otherwise\)'
+  # --- cpin file fields named in the finddgref.py instructions (sec. 28.5.1); the manual has no cpin format section
+  - name: STATENE
+    program: "cpin file"
+    kind: keyword
+    context: "cpin file"
+    file: 28_constant_ph.md
+    text: 'The STATENE flag contains information about the reference energies of each state\.'
+  - name: PROTCNT
+    program: "cpin file"
+    kind: keyword
+    context: "cpin file"
+    file: 28_constant_ph.md
+    text: 'The PROTCNT flag contains the proton count for each state'
+  # --- sander/pmemd command-line option named only in running text (sec. 27.1)
+  - name: -lambda_sch
+    program: "sander / pmemd"
+    kind: cli_option
+    context: command-line
+    file: 27a_ti.md
+    text: 'When lambda-scheduling is enabled, the scheduling control will be read from the control file named by the command line option “-lambda_sch filename” or “lambda\.sch” \(the default name\)\.'
+    default: "lambda.sch"
+    default_evidence: "“lambda.sch” (the default name)"
+
+  - name: BUILD_OPENMP
+    program: cmake
+    kind: keyword
+    context: "CMake variable (-D<name>=<value>)"
+    file: 11c_qmmm_advanced.md
+    text: 'To build the OpenMP version of ReaxFF/AMBER, the flags `-DBUILD_REAXFF_PUREMD=TRUE` `-BUILD_OPENMP=TRUE` must be set when using CMake[^.]*\.'
+    printed_as: "-BUILD_OPENMP=TRUE"
+    note: >-
+      Printed as "-BUILD_OPENMP=TRUE", without the D of "-D" (sec. 11.11.4, p. 228); as printed it is not a
+      CMake -D argument.
+
+  - name: -ng
+    program: "sander / pmemd"
+    kind: cli_option
+    context: command-line
+    file: 23d_sander_other.md
+    text: 'In this case, `#proc` processors will be evenly divided among `#groups` individual simulations \(`#proc` must be a multiple of `#group`!\)\.'
+    syntax: "mpirun -np <#proc> sander.MPI -ng <#groups> -groupfile groupfile"
+    note: >-
+      multisander / multipmemd (sec. 23.12): parallel builds only (sander.MPI, pmemd.MPI). The manual
+      defines -ng through this usage line and the sentence after it, without naming the flag in the sentence.
+
+  - name: -groupfile
+    program: "sander / pmemd"
+    kind: cli_option
+    context: command-line
+    file: 23d_sander_other.md
+    text: 'The groupfile consists of a number of lines which is the command-line for each of the `#groups` simulations you wish to run\..*?\*Nth\* simulation\.'
+    syntax: "mpirun -np <#proc> sander.MPI -ng <#groups> -groupfile groupfile"
+    note: >-
+      multisander / multipmemd (sec. 23.12): parallel builds only (sander.MPI, pmemd.MPI). Groupfile lines
+      that start with # are comments.
+
+# prose_scan: names found by a regex in running text and build examples. The manual has no table of
+#   CMake variables (it points to the online "CMake Common Options" page), so each -D variable it names
+#   gets an entry whose description is the sentence (or example line) where it appears.
+prose_scan:
+  - files: [02_installation.md, 07_torch_pbsa.md, 10_quick.md, 11b_qmmm_external.md, 11c_qmmm_advanced.md,
+            12_external_library.md, 13_pdb_preparation.md, 24_pmemd.md, 38a_cpptraj_basics.md, 43_edgembar.md, 44_ndfes.md]
+    regex: '-`?D([A-Za-z][A-Za-z0-9_]*)(?:`?\s*=\s*`?[^\s`,;)]+)?'
+    exclude: [CUDA_TOOLKIT_R,   # truncated at the PDF page margin (24_pmemd.md); the full name is CUDA_TOOLKIT_ROOT_DIR
+              NA, YES, FTB, H, LC, RMSD2, OMNUM, TIMER, FT, LES]  # "-DNA", "-DFTB" ... are word parts or a C define, not CMake
+    program: cmake
+    kind: keyword
+    context: "CMake variable (-D<name>=<value>)"
+  - files: [02_installation.md]
+    regex: '\b(CMAKE_[A-Z_]+)\b'
+    program: cmake
+    kind: keyword
+    context: "CMake variable (-D<name>=<value>)"
+  - files: [02_installation.md, 06_pbsa.md, 11a_qmmm_builtin.md, 11b_qmmm_external.md, 17_paramfit.md, 24_pmemd.md, 38a_cpptraj_basics.md]
+    regex: '\b(CUDA_VISIBLE_DEVICES|OMP_NUM_THREADS|AMBERHOME|MKL_HOME|NCCL_HOME|CUDA_HOME|GMS_PATH)\b(?!/)'
+    prose_only: true            # skip build/run examples and "$AMBERHOME/..." paths
+    program: environment
+    kind: keyword
+    context: "environment variable"
+
+# cli_scan: command-line options that the manual names only in running text, a command example, a
+#   usage line or a table, never in an option list (packmol-memgen, reduce, gwh, ambmask, ...). Each new
+#   (program, option) gets an entry whose description is where the manual first names it; options that
+#   flags.json already has for that program are skipped. See cli_scan() in build_flags.py.
+cli_scan:
+  launchers: [mpirun, mpiexec, srun]
+  executables:          # token on a command line -> program name used in flags.json
+    sander.MPI: sander
+    sander.LES: sander
+    sander.LES.MPI: sander
+    pmemd.MPI: pmemd
+    pmemd.cuda: pmemd
+    pmemd.cuda.MPI: pmemd
+    pmemd.cuda_SPFP: pmemd
+    pmemd.cuda_DPFP: pmemd
+    pmemd.hip: pmemd
+    pmemd.hip.MPI: pmemd
+    MMPBSA.py.MPI: MMPBSA.py
+    xleap: tleap
+    quick.cuda.MPI: quick
+    quick.cuda: quick
+    quick.MPI: quick
+  programs: [sander, pmemd, tleap, quick, metatwist, packmol-memgen, resp, acdoctor, match_atomname,
+             pdb2pqr, pdb2pqr.py, reduce, gwh, ambmask, modxna, charmmlipid2amber.py, UnitCell, PropPDB,
+             AddToBox, shifts, makeANG_RST, ndfes-CombineMetafiles.py, parmed, cpptraj, update_pmemd]
+  program_aliases:      # options of these programs listed under a shared name count as known
+    sander: ["sander / pmemd"]
+    pmemd: ["sander / pmemd"]
+  section_programs:     # running-text options in sections whose program flag_context.yaml does not give
+    "11.11.4": "configure (legacy build)"
+    "14": tleap
+    "23.12": "sander / pmemd"   # multisander / multipmemd
+    "26.5": sander              # "the -mtmd flag in the command line arguments for sander"
+    "27.4": "sander / pmemd"    # REMD command-line flags (-rem, -remlog, ... are listed under this name)
+    "31.3": shifts
+    "31.7.2": makeANG_RST
+  ambiguous_words: [match, reduce, resp, A, S, X, c]   # program names that are also words: count only *marked*
+  exclude: ["-options"] # placeholder in "[-options]"
+  exclude_regex: ['^-D[A-Z_]', '^-l(?:sander|sanderles|openblas|m)$']   # CMake -D variables (see prose_scan), linker flags
+  ignore:               # mentions that are not options of the program the scan would give them to
+    - {file: 22_proprep.md, option: -parametrize}   # packmol-memgen's --parametrize, written with one dash
+    - {file: 22_proprep.md, option: -minimize}      # packmol-memgen's --minimize, written with one dash
+    - {file: 22_proprep.md, option: -convff}        # orca_mm (ORCA), not an Amber program
+    - {file: 22_proprep.md, option: -AMBER}         # orca_mm (ORCA), not an Amber program
+    - {file: 11c_qmmm_advanced.md, option: -BUILD_OPENMP}   # a CMake variable printed without "D"; see add: BUILD_OPENMP
+    - {file: 26_sampling.md, option: -preparation_steps}    # "(default:`-preparation_steps`)": a negative value of the ASM keyword
+  assign:               # mentions whose program the scan cannot tell from the text around them
+    - {file: 17_paramfit.md, option: -openmp, program: "configure (legacy build)"}   # "adding the -openmp option to configure and rebuilding paramfit" (17, p. 342)
+
+errata:
+  - file: 23b_sander_general_params.md
+    printed: baro_stochasitc
+    name: baro_stochastic
+    note: >-
+      The flag list (sec. 23.6.10.2, p. 448) prints "baro_stochasitc"; the running text and all three
+      sample inputs in sec. 23.6 use baro_stochastic.
+  - file: 23c_sander_potential_params.md
+    printed: proteinmas
+    name: proteinmask
+    note: >-
+      The flag list (p. 461) prints "proteinmas"; the ntwd description lists the masks as
+      "ligmask, proteinmask, cofacmask, decompmask".
+  - file: 23c_sander_potential_params.md
+    printed: cofactormask
+    aliases: [cofacmask]
+    note: >-
+      The flag list (p. 461) prints "cofactormask", but the ntwd description calls it "cofacmask". The
+      manual does not say which spelling pmemd.decomp reads.
+  - file: 11c_qmmm_advanced.md
+    printed: r_core_out
+    match: qm extension region
+    name: r_qm_out
+    note: >-
+      Printed as a second "r_core_out" (p. 219); its own text ("If r_qm_out < r_qm_in then
+      r_qm_out = r_qm_in") and the sample input use r_qm_out.
+  - file: 11c_qmmm_advanced.md
+    printed: r_core_out
+    match: buffer extension region
+    name: r_buffer_out
+    note: >-
+      Printed as a third "r_core_out" (p. 219); its own text and the sample input use r_buffer_out.
+  - file: 19_pymsmt.md
+    printed: attype
+    match: Charge of the ion
+    note: >-
+      The manual prints "attype" twice (p. 376); this second one describes the ion's charge. The
+      correct key name is not given anywhere in the manual.
+
+  - file: 34_gem_pmemd.md
+    printed: -gem_aux-
+    name: -gem_aux
+    note: >-
+      Printed with a trailing hyphen ("-gem_aux-", p. 715); the running text writes the options without it
+      (e.g. "if unspecified file from -gem_aux is used").
+  - file: 34_gem_pmemd.md
+    printed: -gem_exch-
+    name: -gem_exch
+    note: >-
+      Printed with a trailing hyphen ("-gem_exch-", p. 715); the running text writes the options without it
+      (e.g. "if unspecified file from -gem_aux is used").
+  - file: 34_gem_pmemd.md
+    printed: -gem_lst-
+    name: -gem_lst
+    note: >-
+      Printed with a trailing hyphen ("-gem_lst-", p. 715); the running text writes the options without it
+      (e.g. "if unspecified file from -gem_aux is used").
+  - file: 34_gem_pmemd.md
+    printed: -gem_crd-
+    name: -gem_crd
+    note: >-
+      Printed with a trailing hyphen ("-gem_crd-", p. 715); the running text writes the options without it
+      (e.g. "if unspecified file from -gem_aux is used").
+
+absorb_values:
+  - into: outlist          # rism1d output-file letters (sec. 8.4.1)
+    file: 08_rism.md
+    section: "8.4.1"
+    names: "[UXGBTENQS]"
+  - into: cv_type
+    file: 27c_abmd_smd_us.md
+    section: "27.5.2"
+    names: '[A-Z][A-Z0-9_]+'
+
+sample_notes:
+  sgft1: >-
+    Not defined anywhere in the manual. The SGLD guiding factor is sgft (sec. 26.1; the sample input in
+    sec. 23.1 has "sgft=1.0"), so "sgft1=.0" in this sample may be a misprint of it.
+  monitorfile: >-
+    Not defined anywhere in the manual; the documented &abmd/&bbmd entry is monitor_file (sec. 27.5.5).
+
+# share: variables the manual documents in one namelist and, in a sentence elsewhere, says are also
+# recognized in another. Each listed name is copied from `from` to `to` (description, default, values
+# as printed for `from`), placed at that sentence (section, page) with the sentence in `note`.
+# A name already documented in `to` is left alone.
+share:
+  - names: [qm_theory, dftb_disper, dftb_3rd_order, dftb_chg, dftb_telec, dftb_maxiter, qmcharge, spin, qmqmdx,
+            verbosity, tight_p_conv, scfconv, pseudo_diag, pseudo_diag_criteria, diag_routine, printcharges, qxd,
+            parameter_file, peptide_corr, itrmax]
+    from: {program: sqm, context: "&qmmm"}
+    to: {program: mdin, context: "&qmmm"}
+    file: 11a_qmmm_builtin.md
+    text: 'In addition to the above parameters, the following variables may be set, as described in Section 9\.3:\s*qm_theory,.*?and itrmax\.'
+  - names: [cv_file, output_file, output_freq]
+    from: {program: mdin, context: "&smd"}
+    to: {program: mdin, context: "&pmd"}
+    file: 27c_abmd_smd_us.md
+    text: '`The output_file`, `output_freq` and `cv_file` entries are recognized just as in the steered `MD` case presented earlier\.'
+  - names: [cv_file, output_file, output_freq]
+    from: {program: mdin, context: "&smd"}
+    to: {program: mdin, context: "&stsm"}
+    file: 27c_abmd_smd_us.md
+    text: '`The output_file`, `output_freq` and `cv_file` entries are recognized just as `&smd` and `&pmd`[^.]*\.'
+  - names: [cv_file]
+    from: {program: mdin, context: "&smd"}
+    to: [{program: mdin, context: "&abmd"}, {program: mdin, context: "&bbmd"}]
+    file: 27c_abmd_smd_us.md
+    text: 'In addition to the `cv_file` entry, the following entries are recognized within the `&abmd` \(or `&bbmd`\) namelist:'
+  - names: [mode, monitor_file, monitor_freq, timescale, umbrella_file, snapshots_basename, snapshots_freq]
+    from: {program: mdin, context: "&abmd"}
+    to: {program: mdin, context: "&bbmd"}
+    file: 27c_abmd_smd_us.md
+    text: 'In addition to the `cv_file` entry, the following entries are recognized within the `&abmd` \(or `&bbmd`\) namelist:'
+  - names: [wt_temperature, wt_umbrella_file]
+    from: {program: mdin, context: "&abmd"}
+    to: {program: mdin, context: "&bbmd"}
+    file: 27c_abmd_smd_us.md
+    text: 'The well-tempered flavor can be used within either `&abmd` or `&bbmd` namelist\.'
+
+# contexts: variables whose namelist a sentence names, against the list they are printed in.
+contexts:
+  - {file: 05_gbnsr6.md, program: gbnsr6, name: inp, context: "&cntrl",
+     text: 'The only flag available in &cntrl is inp, the rest of the flags are in the namelist &gb\s*\.'}

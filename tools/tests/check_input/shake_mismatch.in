@@ -1,0 +1,5 @@
+SHAKE on bonds to H, but forces of those bonds still computed
+&cntrl
+  imin=0, nstlim=1000, dt=0.002, ntc=2, ntf=1,
+  ntt=3, gamma_ln=2.0, temp0=300.0, ntb=1, cut=8.0,
+/

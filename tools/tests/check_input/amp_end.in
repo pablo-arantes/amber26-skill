@@ -1,0 +1,5 @@
+minimization written with the older &end terminator
+ &cntrl
+  imin=1, maxcyc=500, ncyc=250,
+  ntb=1, cut=9.0,
+ &end

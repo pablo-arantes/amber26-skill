@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: mmpbsa-gb-pb-decomp
+expected_outcome: |
+  An MMPBSA.py input with &general frames 10001-20000 every 10, &gb igb=5 saltcon=0.15, &pb istrng=0.15 (molar), &decomp idecomp=2; ante-MMPBSA.py with --radii=mbondi2, the strip mask and :LIG ligand mask; and an MMPBSA.py command line with -sp/-cp/-rp/-lp/-y.

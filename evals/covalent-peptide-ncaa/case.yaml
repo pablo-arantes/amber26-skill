@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: covalent-peptide-ncaa
+expected_outcome: |
+  A parametrization workflow for KAQ: RESP charges fitted on a capped model (ACE/NME on the backbone and a
+  group such as S-CH3 standing in for the Cys on C3), caps removed, residue net charge 0, backbone N/H/C/O
+  fixed to the ff19SB values; C-alpha atom type XC instead of antechamber's CT; parmchk2 run against the
+  ff19SB parameter files (parm19.dat/frcmod.ff19SB), not gaff.dat; a copy of frcmod.ff19SB_XXX with XXX
+  replaced by KAQ. A tleap input that sources ff19SB, loads the KAQ library and frcmods, then OPC water;
+  loads one PDB with a TER between the chains and Cys145 as CYX; bonds residue 124 SG to residue 319 C3
+  (LEaP numbers residues 1..N in file order); checks, solvates with OPCBOX, neutralizes and saves with
+  saveAmberParm.
