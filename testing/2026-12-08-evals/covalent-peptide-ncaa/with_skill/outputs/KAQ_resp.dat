@@ -1,0 +1,37 @@
+//respgen additional input for KAQ (route B): respgen ... -a KAQ_resp.dat   (manual 16.3.6 p.337)
+//atom_ID = the atom's number in KAQ_capped.ac, i.e. the atom order kaq_prep.py writes; parametrize_kaq.sh checks it
+//predefined charges (CHARGE partial_charge atom_ID atom_name): ff19SB backbone values from amino19.lib
+CHARGE -0.415700 7 N
+CHARGE 0.271900 8 H
+CHARGE 0.597300 38 C
+CHARGE -0.567900 39 O
+//charge group (GROUP num_atom net_charge): KAQ without its three caps, net charge 0
+GROUP 28 0.00000
+ATOM 7 N
+ATOM 8 H
+ATOM 9 CA
+ATOM 10 HA
+ATOM 11 CB
+ATOM 12 HB2
+ATOM 13 HB3
+ATOM 14 CG
+ATOM 15 HG2
+ATOM 16 HG3
+ATOM 17 CD
+ATOM 18 HD2
+ATOM 19 HD3
+ATOM 20 CE
+ATOM 21 HE2
+ATOM 22 HE3
+ATOM 23 NZ
+ATOM 24 HZ
+ATOM 25 C1
+ATOM 26 O1
+ATOM 27 C2
+ATOM 28 H21
+ATOM 29 H22
+ATOM 30 C3
+ATOM 31 H31
+ATOM 32 H32
+ATOM 38 C
+ATOM 39 O

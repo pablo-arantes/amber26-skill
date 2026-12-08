@@ -1,0 +1,59 @@
+{
+  "expectations": [
+    {
+      "text": "The review flags that irest=1 needs ntx=5 (ntx=1 does not read velocities).",
+      "passed": true,
+      "evidence": "Must fix 3: 'irest=1 and ntx=1 contradict each other ... use ntx=5'."
+    },
+    {
+      "text": "The review flags dt=0.004 as too large without hydrogen mass repartitioning and recommends dt=0.002 (or HMR for 4 fs).",
+      "passed": true,
+      "evidence": "Must fix 1: 'dt=0.004 without hydrogen mass repartitioning ... Use dt=0.002, or repartition'."
+    },
+    {
+      "text": "The review flags that ntt=3 with gamma_ln=0.0 gives no temperature control (the same as ntt=0) and recommends a nonzero gamma_ln.",
+      "passed": true,
+      "evidence": "Must fix 2: 'ntt=3 with gamma_ln=0.0 means no thermostat ... Use gamma_ln=1.0'."
+    },
+    {
+      "text": "The review flags the typographic quotes around the restraintmask value and says to use plain ASCII quotes.",
+      "passed": true,
+      "evidence": "Must fix 4: 'The quotes around restraintmask are curly ... not ASCII apostrophes'."
+    },
+    {
+      "text": "The review says vlimit is not supported in pmemd.cuda and should be removed.",
+      "passed": false,
+      "evidence": "Item 8: 'vlimit=20.0 is already the default. The line changes nothing ... I deleted it.' It never says vlimit is unsupported on GPUs (and pmemd.cuda's default is -1, §23.6.7 p.440)."
+    },
+    {
+      "text": "The review flags ntpr=50 and ntwx=50 as too frequent for a GPU run (the manual advises no less than 100, ideally 1000 or more).",
+      "passed": true,
+      "evidence": "Item 6: output every 50 steps writes about 3 TB and 'Frequent output also slows pmemd.cuda'; sets 5000."
+    },
+    {
+      "text": "The review says the positional restraints need reference coordinates given with -ref on the command line.",
+      "passed": true,
+      "evidence": "Item 5: 'add -ref <reference.rst7> to the pmemd.cuda command, because otherwise pmemd has no reference coordinates' (if the restraints are kept)."
+    },
+    {
+      "text": "The review recommends netfrc=0 for the restrained run and puts it in an &ewald namelist, not in &cntrl.",
+      "passed": false,
+      "evidence": "netfrc is not mentioned anywhere in the answer."
+    },
+    {
+      "text": "For the igb=5 test it says to use no cutoff (cut=9999.0, the default when igb>0; GPU GB runs do not support a cutoff) and mbondi2 radii.",
+      "passed": true,
+      "evidence": "'cut: no cutoff ... use cut=999.0 with ntb=0'; 'PBRadii: mbondi2'. Passes on 'no cutoff', though the value is 999.0, not the documented default 9999.0."
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 2,
+    "total": 9,
+    "pass_rate": 0.78
+  },
+  "timing": {
+    "executor_duration_seconds": 528.4,
+    "total_duration_seconds": 528.4
+  }
+}

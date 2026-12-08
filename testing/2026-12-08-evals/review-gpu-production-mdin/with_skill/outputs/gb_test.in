@@ -1,0 +1,10 @@
+Quick GB test, igb=5 (OBC II), 2 fs, dry non-HMR topology with mbondi2 radii
+ &cntrl
+  imin=0, irest=0, ntx=1, tempi=300.0,  ! new run, velocities from tempi (manual 23.6.2 p.434, 23.6.7 p.439)
+  nstlim=500000, dt=0.002,              ! [choice] 1 ns; 0.002 = SHAKE maximum without HMR (23.6.6 p.437)
+  ntc=2, ntf=2,                         ! (23.6.9 p.442, 23.7.1 p.458)
+  igb=5, cut=9999.0,                    ! no cutoff: igb>0 default; GPU GB takes no cutoff (23.7.1 p.459, 24.6.1 p.505)
+  ntt=3, gamma_ln=2.0, temp0=300.0, ig=-1,   ! [choice] (23.6.7 p.438-440)
+  ntpr=1000, ntwx=1000,                 ! [choice] every 2 ps (24.6.6 p.509)
+  ioutfm=1,                             ! NetCDF trajectory (23.6.3 p.435)
+ /

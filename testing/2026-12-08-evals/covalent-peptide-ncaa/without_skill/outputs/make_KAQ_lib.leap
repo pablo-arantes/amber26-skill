@@ -1,0 +1,30 @@
+# make_KAQ_lib.leap -- build the KAQ residue library and test the parameters
+#   tleap -f make_KAQ_lib.leap > make_KAQ_lib.log
+# Inputs (from kaq_param.py): KAQ.mol2 (ff19SB atom types, RESP charges, net charge 0),
+#   frcmod.KAQ (bonded terms not in ff19SB), frcmod.KAQ_cmap (ff19SB LYS CMAP -> KAQ)
+
+source leaprc.protein.ff19SB
+loadamberparams frcmod.KAQ
+loadamberparams frcmod.KAQ_cmap
+
+KAQ = loadmol2 KAQ.mol2
+set KAQ.1 name "KAQ"
+set KAQ.1 restype protein
+set KAQ head KAQ.1.N
+set KAQ tail KAQ.1.C
+set KAQ.1 connect0 KAQ.1.N
+set KAQ.1 connect1 KAQ.1.C
+check KAQ
+charge KAQ
+saveoff KAQ KAQ.lib
+
+# Test system: ACE-ALA-KAQ-ALA-NME and ACE-CYX-NME joined by the KAQ C3 - CYX SG bond.
+# saveamberparm refuses to write the files if any parameter is still missing.
+# kaq_param.py check-prmtop KAQ_test.parm7 then confirms that KAQ received a CMAP term.
+pep = sequence { ACE ALA KAQ ALA NME }
+cys = sequence { ACE CYX NME }
+test = combine { pep cys }
+bond test.3.C3 test.7.SG
+charge test
+saveamberparm test KAQ_test.parm7 KAQ_test.rst7
+quit

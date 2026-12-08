@@ -1,0 +1,41 @@
+# build_system.leap -- covalent protein/peptide complex, ff19SB + OPC, solvated and neutralized
+#   tleap -f build_system.leap > build_system.log
+# complex_amber.pdb comes from: python3 kaq_param.py prep-pdb complex.pdb
+#   (hydrogens stripped, A:CYS145 renamed CYX, TER only between the two chains)
+
+source leaprc.protein.ff19SB
+# OPC water (OPCBOX) and the Li/Merz ion parameters for OPC
+source leaprc.water.opc
+
+# KAQ: bonded terms missing from ff19SB, the ff19SB LYS CMAP applied to KAQ,
+# and the residue template (RESP charges, net charge 0)
+loadamberparams frcmod.KAQ
+loadamberparams frcmod.KAQ_cmap
+loadoff KAQ.lib
+
+mol = loadpdb complex_amber.pdb
+
+# Thioether from the thia-Michael addition: Cys145 SG - KAQ9 C3.
+# tleap numbers residues 1..N in file order: chain A 22-331 -> 1-310, so Cys145 -> 124;
+# chain B 1-14 -> 311-324, so KAQ9 -> 319.  (prep-pdb checks these two numbers.)
+bond mol.124.SG mol.319.C3
+
+# Disulfides, if any, found by prep-pdb (the file may contain only a comment)
+source disulfides.leap
+
+check mol
+charge mol
+
+# Truncated octahedron, at least 12 A of OPC water around the solute
+solvateOct mol OPCBOX 12.0
+
+# Neutralize (only the ion of opposite sign to the net charge is added; the other line
+# just prints a message)
+addIonsRand mol Na+ 0
+addIonsRand mol Cl- 0
+# @SALT@  run_kaq_workflow.sh replaces this line with "addIonsRand mol Na+ N Cl- N" (0.15 M)
+charge mol
+
+saveamberparm mol complex_opc.parm7 complex_opc.rst7
+savepdb mol complex_opc.pdb
+quit

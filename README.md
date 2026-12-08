@@ -66,6 +66,7 @@ manual's text, so keep them for your own use.
 | `docs/` | the conversion report: what the conversion could not reproduce exactly |
 | `tools/` | building and packaging: PDF conversion, splitting, flag and index builders, checker tests |
 | `evals/` | test cases for the skill, in the `claude plugin eval` layout |
+| `testing/` | results of the test runs: prompts, outputs, grades and a review page (`TESTING.md` explains them) |
 
 Checker tests: `python3 tools/tests/run_check_input_tests.py` (after building the references).
 
@@ -78,7 +79,7 @@ against the manual and those data files, then run with AmberTools 26 on macOS on
 (December 2026: tleap, ParmEd, antechamber, prepgen, parmchk2, sander, MMPBSA.py, cpptraj), and what
 failed was fixed. Not run yet: the GaMD and TI inputs and anything else under pmemd (sander stood in
 for the MD inputs), and the RESP step of the covalent-residue example (AM1-BCC charges stood in).
-Check the output of each step.
+Check the output of each step. How the skill was tested, and the results: [TESTING.md](TESTING.md).
 
 If you publish results, cite Amber as the manual asks.
 

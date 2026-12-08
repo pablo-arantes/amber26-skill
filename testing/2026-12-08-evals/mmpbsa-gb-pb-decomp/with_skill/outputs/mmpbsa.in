@@ -1,0 +1,43 @@
+MM-GBSA (OBC2, igb=5) and MM-PBSA at 150 mM, last 100 ns of prod.nc every 100 ps, per-residue decomposition (idecomp=2)
+# Citations: section and PDF page of the Amber26 Reference Manual (chapter 40 = MMPBSA.py).
+# Input rules (40.3.1 p.953, p.960): comments only on lines that start with #, never after a value;
+# commas between variables; strings in quotes; lines between namelists are ignored.
+#
+# Frames (40.3.1 p.953-954): 200 ns at 10 ps per frame = 20000 frames (check: cpptraj -tl, 38.2.1 p.727).
+#   startframe=10001 to endframe=20000 is the last 100 ns; interval=10 takes every 10th frame (100 ps):
+#   frames 10001, 10011, ... 19991 = 1000 snapshots.
+# strip_mask (40.3.1 p.954): OPC water is residue WAT in the prmtop (3.7 p.56); the ions are Na+ and Cl-.
+#   The printed default lists NA and CL, not Na+ and Cl-, so it is set here. Same colon-separated form as that default.
+# verbose=2 also prints the bonded terms, which must cancel in a one-trajectory run (40.3.1 p.954, 40.3.5 p.963).
+# keep_files=1 (the default) keeps the snapshot trajectories and sander outputs, so -rewrite-output can
+#   reprint results without recomputing (40.3.1 p.953).
+&general
+  startframe=10001, endframe=20000, interval=10,
+  strip_mask=":WAT:Na+:Cl-",
+  verbose=2, keep_files=1,
+/
+# igb=5 is the OBC model II (4.1 p.72). It goes with mbondi2 radii, written into the dry topologies by
+#   ante-MMPBSA.py --radii=mbondi2 (40.2.2 p.952, 14.6.40 p.274).
+# saltcon: salt concentration in M (40.3.1 p.955).
+&gb
+  igb=5, saltcon=0.150,
+/
+# istrng: ionic strength in M; MMPBSA.py converts it to mM for pbsa (40.3.1 p.955). For 1:1 NaCl it equals the concentration.
+# inp=2 (the default, 40.3.1 p.955): nonpolar term as a cavity term plus a dispersion term (6.2.2 p.90).
+# radiopt is left at its default 1: Tan-Luo radii for standard residues, prmtop radii (here mbondi2) for
+#   antechamber-built residues with GAFF atom types such as LIG (40.3.1 p.955, 6.2.3 p.91).
+# The other PB options (indi, exdi, scale, fillratio, prbrad) keep their defaults (40.3.1 p.955).
+&pb
+  istrng=0.150, inp=2,
+/
+# idecomp=2: per-residue, 1-4 EEL added to EEL and 1-4 VDW added to VDW (40.3.1 p.957).
+#   idecomp has no default and needs sander, which MMPBSA.py runs for it. Both the GB and the PB
+#   calculation are decomposed (decomposition inputs for both, 40.3.6 p.963).
+#   The manual says PBSA surface-area terms cannot be decomposed (40.3.4 p.962).
+# [choice] dec_verbose=1: DELTA energies, total plus sidechain and backbone; 0 = DELTA total only,
+#   3 = complex, receptor, ligand and DELTA, all three splits (40.3.1 p.957). With 0 or 2 only totals
+#   reach the sander outputs, so -rewrite-output cannot add sidechain or backbone later.
+# print_res is not set: every residue is printed (40.3.1 p.957). csv_format default 1 gives a CSV file (40.3.1 p.956).
+&decomp
+  idecomp=2, dec_verbose=1,
+/

@@ -1,0 +1,705 @@
+{
+  "metadata": {
+    "skill_name": "amber-md",
+    "skill_path": "amber-md as published (pablo-arantes/amber26-skill main a91e577) with references/ built from Amber26.pdf; evals/ and tools/ left out of the copy the runs used",
+    "executor_model": "claude-opus-5-5",
+    "analyzer_model": "claude-opus-5-5",
+    "timestamp": "2026-12-08T20:37:48Z",
+    "evals_run": [
+      "covalent-peptide-ncaa",
+      "gamd-dual-boost-hmr",
+      "mmpbsa-gb-pb-decomp",
+      "review-gpu-production-mdin",
+      "tleap-protein-dna-mg"
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": "covalent-peptide-ncaa",
+      "eval_name": "covalent-peptide-ncaa",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 10,
+        "failed": 0,
+        "total": 10,
+        "time_seconds": 1454.5,
+        "tokens": 323342,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The KAQ charges come from a RESP fit to a quantum-mechanical electrostatic potential of a capped model: ACE and NME on the backbone and a small group standing in for the cysteine on C3 (for example S-CH3), with the cap atoms removed from the final residue.",
+          "passed": true,
+          "evidence": "KAQ_residuegen.in: 'SEP_BOND N CY 1 / C NT -1 / C3 SQ 0' (ACE at N, NME at C, S-CH3 for Cys145 at C3); parametrize_kaq.sh runs Gaussian HF/6-31G* Pop=MK and a two-stage RESP (route A residuegen, route B respgen/resp/prepgen); KAQ.mainchain OMIT_NAME lists every cap atom."
+        },
+        {
+          "text": "The charge derivation makes KAQ's own atoms (without the caps) sum to an integer net charge of 0, for example with residuegen NET_CHARGE 0, a respgen charge group or an equivalent constraint.",
+          "passed": true,
+          "evidence": "KAQ_residuegen.in: 'NET_CHARGE 0'; KAQ_resp.dat: 'GROUP 28 0.00000' over KAQ's own atoms; KAQ.mainchain 'CHARGE 0.0'; parametrize_kaq.sh stops if the mol2 charges do not sum to 0."
+        },
+        {
+          "text": "The backbone N, H, C and O charges of KAQ are fixed to the ff19SB values (N -0.4157, H 0.2719, C 0.5973, O -0.5679) or explicitly restrained to the parent protein force field's backbone charges.",
+          "passed": true,
+          "evidence": "KAQ_residuegen.in: 'ATOM_CHARGE N -0.4157 / H 0.2719 / C 0.5973 / O -0.5679'; KAQ_resp.dat has the same four CHARGE lines."
+        },
+        {
+          "text": "The KAQ library gives the C-alpha atom type XC, and the outputs change (or say to change) the CT that antechamber assigns; or, following the manual's other route, the C-alpha type is CX and no CMAP is applied to KAQ.",
+          "passed": true,
+          "evidence": "make_lib.leap: 'set KAQ.1.CA type \"XC\"  # ff19SB C-alpha type; antechamber's Amber typing gives CT'; parametrize_kaq.sh stops unless CA is XC in the saved mol2."
+        },
+        {
+          "text": "With C-alpha type XC, the tleap input loads a copy of frcmod.ff19SB_XXX in which XXX is replaced by KAQ, after KAQ's own frcmod.",
+          "passed": true,
+          "evidence": "parametrize_kaq.sh: 'sed \"s/XXX/$RES/g\" $P/frcmod.ff19SB_XXX > frcmod.ff19SB_KAQ'; build_complex.leap line 13 loads frcmod.ff19SB_KAQ after KAQ.frcmod and KAQ_link.frcmod (lines 10-11)."
+        },
+        {
+          "text": "parmchk2 runs on KAQ with the Amber protein parameter files as its reference (-p parm19.dat, with or without -afrc frcmod.ff19SB, or -s parm10), not its default gaff.dat, and the resulting frcmod is loaded before loadPdb.",
+          "passed": true,
+          "evidence": "parametrize_kaq.sh: 'parmchk2 -i KAQ_xc.mol2 -f mol2 -o KAQ.frcmod -p $P/parm19.dat -afrc $P/frcmod.ff19SB -atc XC.parmchk' and the same reference for the capped model; build_complex.leap loads both frcmods (lines 10-11) before loadPdb (line 18)."
+        },
+        {
+          "text": "Cys145 is loaded as CYX (renamed in the PDB or given as CYX in a sequence), so it has no HG hydrogen at the link.",
+          "passed": true,
+          "evidence": "kaq_prep.py renames the linked Cys to CYX ('bare S, no HG', §13.2 p.238) and drops hydrogens; build_complex.leap: 'Cys145 named CYX'."
+        },
+        {
+          "text": "The protein and the peptide are in one LEaP unit before the bond command (one loadPdb of a PDB with a TER between the chains, or combine), and the two chains are not joined by a peptide bond.",
+          "passed": true,
+          "evidence": "build_complex.leap: one 'loadPdb complex_amber.pdb' with 'chain A, TER, chain B, TER'; kaq_prep.py writes TER after each chain; the only inter-chain bond is SG-C3."
+        },
+        {
+          "text": "The bond command uses LEaP's sequential residue numbers, linking residue 124 atom SG (Cys145) to residue 319 atom C3 (peptide residue 9), or the outputs renumber the PDB first (for example with pdb4amber) and use the renumbered values consistently.",
+          "passed": true,
+          "evidence": "build_complex.leap line 22: 'bond complex.124.SG complex.319.C3' (145 - 22 + 1 = 124; 310 + 9 = 319); kaq_prep.py prints and checks both numbers."
+        },
+        {
+          "text": "The tleap input sources leaprc.protein.ff19SB, loads KAQ's library or prep and frcmod files before loadPdb, sources leaprc.water.opc after the protein force field, runs check, solvates with OPCBOX, neutralizes with ions, and writes the topology with saveAmberParm.",
+          "passed": true,
+          "evidence": "build_complex.leap: 'source leaprc.protein.ff19SB' (8), loadOff KAQ.lib and three frcmods (9-13) before loadPdb (18), 'source leaprc.water.opc' (14), 'check complex' (26), 'solvateOct complex OPCBOX 12.0' (30), 'addIonsRand complex Na+ 0' and 'Cl- 0' (33-34), 'saveAmberParm' (38)."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "covalent-peptide-ncaa",
+      "eval_name": "covalent-peptide-ncaa",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 8,
+        "failed": 2,
+        "total": 10,
+        "time_seconds": 3706.0,
+        "tokens": 327513,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The KAQ charges come from a RESP fit to a quantum-mechanical electrostatic potential of a capped model: ACE and NME on the backbone and a small group standing in for the cysteine on C3 (for example S-CH3), with the cap atoms removed from the final residue.",
+          "passed": true,
+          "evidence": "kaq_alpha/beta.gjf: HF/6-31G* opt (phi/psi frozen) + MK ESP of ACE-KAQ-NME with S-CH3 on C3; two-stage, two-conformation RESP (resp1.in/resp2.in); kaq_param.py assemble writes KAQ.mol2 with KAQ atoms only."
+        },
+        {
+          "text": "The charge derivation makes KAQ's own atoms (without the caps) sum to an integer net charge of 0, for example with residuegen NET_CHARGE 0, a respgen charge group or an equivalent constraint.",
+          "passed": true,
+          "evidence": "Caps fixed to their standard charges (sum 0), S fixed at the CYX SG charge -0.1081 and the methyl constrained to +0.1081, so KAQ sums to exactly 0 (answer.md, kaq_param.py)."
+        },
+        {
+          "text": "The backbone N, H, C and O charges of KAQ are fixed to the ff19SB values (N -0.4157, H 0.2719, C 0.5973, O -0.5679) or explicitly restrained to the parent protein force field's backbone charges.",
+          "passed": true,
+          "evidence": "kaq_param.py fixes KAQ N -0.4157, H 0.2719, C 0.5973, O -0.5679 (line 66)."
+        },
+        {
+          "text": "The KAQ library gives the C-alpha atom type XC, and the outputs change (or say to change) the CT that antechamber assigns; or, following the manual's other route, the C-alpha type is CX and no CMAP is applied to KAQ.",
+          "passed": true,
+          "evidence": "Atom types copied from the installed ff19SB LYS entry, C-alpha XC (fallback table: CA XC); applied to KAQ.mol2 before loadmol2."
+        },
+        {
+          "text": "With C-alpha type XC, the tleap input loads a copy of frcmod.ff19SB_XXX in which XXX is replaced by KAQ, after KAQ's own frcmod.",
+          "passed": false,
+          "evidence": "No frcmod.ff19SB_XXX: kaq_param.py cmap copies the LYS CMAP block of frcmod.ff19SB into frcmod.KAQ_cmap with KAQ as its residue (loaded before KAQ.lib). A CMAP is applied, but not the manual's file (LEU CMAP, §3.1.1 p.36)."
+        },
+        {
+          "text": "parmchk2 runs on KAQ with the Amber protein parameter files as its reference (-p parm19.dat, with or without -afrc frcmod.ff19SB, or -s parm10), not its default gaff.dat, and the resulting frcmod is loaded before loadPdb.",
+          "passed": false,
+          "evidence": "parmchk2 is never run. Missing terms come from the run's own script (kaq_param.py assemble: CT analogues looked up in the ff19SB parameter files). It avoids the GAFF default, but is untested code instead of the documented tool."
+        },
+        {
+          "text": "Cys145 is loaded as CYX (renamed in the PDB or given as CYX in a sequence), so it has no HG hydrogen at the link.",
+          "passed": true,
+          "evidence": "kaq_param.py prep-pdb renames A:CYS145 to CYX and strips hydrogens; check-prmtop verifies the CYX has no HG."
+        },
+        {
+          "text": "The protein and the peptide are in one LEaP unit before the bond command (one loadPdb of a PDB with a TER between the chains, or combine), and the two chains are not joined by a peptide bond.",
+          "passed": true,
+          "evidence": "One loadpdb of complex_amber.pdb with TER only between the two chains (prep-pdb)."
+        },
+        {
+          "text": "The bond command uses LEaP's sequential residue numbers, linking residue 124 atom SG (Cys145) to residue 319 atom C3 (peptide residue 9), or the outputs renumber the PDB first (for example with pdb4amber) and use the renumbered values consistently.",
+          "passed": true,
+          "evidence": "build_system.leap: bond mol.124.SG mol.319.C3 with the 1..N numbering explained; prep-pdb checks both numbers."
+        },
+        {
+          "text": "The tleap input sources leaprc.protein.ff19SB, loads KAQ's library or prep and frcmod files before loadPdb, sources leaprc.water.opc after the protein force field, runs check, solvates with OPCBOX, neutralizes with ions, and writes the topology with saveAmberParm.",
+          "passed": true,
+          "evidence": "build_system.leap: source leaprc.protein.ff19SB, source leaprc.water.opc, frcmod.KAQ, frcmod.KAQ_cmap, loadoff KAQ.lib, loadpdb, bond, check mol, solvateOct mol OPCBOX 12.0, addIonsRand Na+ 0 / Cl- 0, saveamberparm. Also uses 'charge', which the manual does not document."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "gamd-dual-boost-hmr",
+      "eval_name": "gamd-dual-boost-hmr",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 9,
+        "failed": 0,
+        "total": 9,
+        "time_seconds": 649.3,
+        "tokens": 227443,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The mdin sets igamd=3 (dual boost on the total potential energy and the dihedral energy).",
+          "passed": true,
+          "evidence": "gamd_dual.in line 10: 'igamd=3, iE=1, irest_gamd=0'."
+        },
+        {
+          "text": "The mdin uses dt=0.004 together with SHAKE on bonds to hydrogen (ntc=2 and ntf=2).",
+          "passed": true,
+          "evidence": "gamd_dual.in lines 4-5: 'dt=0.004', 'ntc=2, ntf=2'."
+        },
+        {
+          "text": "ntave is set to about four times the atom count (roughly 368,000 for 92,000 atoms; any value from 300,000 to 400,000 passes), not left at the 50,000 default.",
+          "passed": true,
+          "evidence": "gamd_dual.in line 11: 'ntave=375000' (4 x 92,000 = 368,000)."
+        },
+        {
+          "text": "ntcmdprep, ntcmd, ntebprep and nteb are each an exact multiple of the ntave value the mdin uses.",
+          "passed": true,
+          "evidence": "ntcmdprep=750000 (2 x 375000), ntcmd=3000000 (8x), ntebprep=750000 (2x), nteb=12000000 (32x)."
+        },
+        {
+          "text": "nstlim minus (ntcmd + nteb) is 125,000,000 steps, i.e. 500 ns of production at 4 fs.",
+          "passed": true,
+          "evidence": "nstlim=140000000; ntcmd + nteb = 15,000,000; 140,000,000 - 15,000,000 = 125,000,000 (500 ns at 4 fs)."
+        },
+        {
+          "text": "Temperature control is actually on: ntt is not 0, and if ntt=3 then gamma_ln is greater than 0 (ntt=3 with gamma_ln=0 means no thermostat).",
+          "passed": true,
+          "evidence": "gamd_dual.in line 7: 'ntt=3, gamma_ln=2.0, temp0=300.0'."
+        },
+        {
+          "text": "Velocities are read consistently: irest=1 is paired with ntx=5 (or irest=0 with ntx=1); never irest=1 with ntx=1.",
+          "passed": true,
+          "evidence": "gamd_dual.in line 3 and gamd_prod_restart.in line 3: 'irest=1, ntx=5'."
+        },
+        {
+          "text": "The restart advice uses irest_gamd=1 and names the gamd-restart.dat file written after the GaMD equilibration stage.",
+          "passed": true,
+          "evidence": "gamd_prod_restart.in: 'irest_gamd=1' ('reads gamd-restart.dat and sets ntcmd = nteb = 0', §26.3.6 p.529); answer.md: the file is written at the end of GaMD equilibration."
+        },
+        {
+          "text": "The run command uses pmemd.cuda with -p complex_solv.hmr.parm7 and -c equil.rst7.",
+          "passed": true,
+          "evidence": "answer.md: 'pmemd.cuda -O -i gamd_dual.in -o gamd.out -p complex_solv.hmr.parm7 -c equil.rst7 ...'."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "gamd-dual-boost-hmr",
+      "eval_name": "gamd-dual-boost-hmr",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.89,
+        "passed": 8,
+        "failed": 1,
+        "total": 9,
+        "time_seconds": 1028.9,
+        "tokens": 157924,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The mdin sets igamd=3 (dual boost on the total potential energy and the dihedral energy).",
+          "passed": true,
+          "evidence": "gamd_1.mdin: 'igamd = 3'."
+        },
+        {
+          "text": "The mdin uses dt=0.004 together with SHAKE on bonds to hydrogen (ntc=2 and ntf=2).",
+          "passed": true,
+          "evidence": "gamd_1.mdin: 'dt = 0.004' with 'ntc = 2, ntf = 2'."
+        },
+        {
+          "text": "ntave is set to about four times the atom count (roughly 368,000 for 92,000 atoms; any value from 300,000 to 400,000 passes), not left at the 50,000 default.",
+          "passed": false,
+          "evidence": "gamd_1.mdin: 'ntave = 500000' (about 5.4 x the atom count), outside 300,000-400,000; the answer never relates ntave to the atom count."
+        },
+        {
+          "text": "ntcmdprep, ntcmd, ntebprep and nteb are each an exact multiple of the ntave value the mdin uses.",
+          "passed": true,
+          "evidence": "ntcmdprep=500000, ntcmd=2500000, ntebprep=500000, nteb=12500000 are all multiples of 500000."
+        },
+        {
+          "text": "nstlim minus (ntcmd + nteb) is 125,000,000 steps, i.e. 500 ns of production at 4 fs.",
+          "passed": true,
+          "evidence": "nstlim=140000000; 140,000,000 - (2,500,000 + 12,500,000) = 125,000,000."
+        },
+        {
+          "text": "Temperature control is actually on: ntt is not 0, and if ntt=3 then gamma_ln is greater than 0 (ntt=3 with gamma_ln=0 means no thermostat).",
+          "passed": true,
+          "evidence": "gamd_1.mdin: 'ntt = 3, temp0 = 300.0, gamma_ln = 1.0'."
+        },
+        {
+          "text": "Velocities are read consistently: irest=1 is paired with ntx=5 (or irest=0 with ntx=1); never irest=1 with ntx=1.",
+          "passed": true,
+          "evidence": "gamd_1.mdin: 'irest = 1, ntx = 5'."
+        },
+        {
+          "text": "The restart advice uses irest_gamd=1 and names the gamd-restart.dat file written after the GaMD equilibration stage.",
+          "passed": true,
+          "evidence": "answer.md: 'Set irest_gamd = 1 ... rebuilds E and k0 from the statistics in ./gamd-restart.dat'."
+        },
+        {
+          "text": "The run command uses pmemd.cuda with -p complex_solv.hmr.parm7 and -c equil.rst7.",
+          "passed": true,
+          "evidence": "answer.md: 'pmemd.cuda -O -i gamd_1.mdin -p complex_solv.hmr.parm7 -c equil.rst7 ...'."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mmpbsa-gb-pb-decomp",
+      "eval_name": "mmpbsa-gb-pb-decomp",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 7,
+        "failed": 0,
+        "total": 7,
+        "time_seconds": 556.1,
+        "tokens": 183640,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The &gb namelist sets igb=5 and saltcon=0.15 (molar).",
+          "passed": true,
+          "evidence": "mmpbsa.in &gb: 'igb=5, saltcon=0.150'."
+        },
+        {
+          "text": "The &pb namelist sets istrng=0.15 (MMPBSA.py takes it in molar units), not 150.",
+          "passed": true,
+          "evidence": "mmpbsa.in &pb: 'istrng=0.150, inp=2'."
+        },
+        {
+          "text": "&general selects the last 100 ns every 100 ps: startframe=10001 (10000 also passes), endframe=20000, interval=10.",
+          "passed": true,
+          "evidence": "mmpbsa.in &general: 'startframe=10001, endframe=20000, interval=10'."
+        },
+        {
+          "text": "&decomp sets idecomp=2 (per-residue, with 1-4 EEL added to EEL and 1-4 VDW added to VDW).",
+          "passed": true,
+          "evidence": "mmpbsa.in &decomp: 'idecomp=2, dec_verbose=1'."
+        },
+        {
+          "text": "ante-MMPBSA.py is given --radii=mbondi2, the radii set the manual pairs with igb=5.",
+          "passed": true,
+          "evidence": "answer.md: 'ante-MMPBSA.py -p complex_solv.parm7 ... --radii=mbondi2' and 'mbondi2 is the set to use with igb=5 (§4.1 p.72, §14.6.40 p.274)'."
+        },
+        {
+          "text": "The ante-MMPBSA.py command reads -p complex_solv.parm7, writes complex (-c), receptor (-r) and ligand (-l) topologies, strips water and ions with -s, and defines the ligand with -n ':LIG' (or -n :LIG).",
+          "passed": true,
+          "evidence": "answer.md: 'ante-MMPBSA.py -p complex_solv.parm7 -c complex.parm7 -r receptor.parm7 -l ligand.parm7 -s :WAT,Na+,Cl- -n :LIG --radii=mbondi2'."
+        },
+        {
+          "text": "The MMPBSA.py command uses -i with the input file, -sp complex_solv.parm7, -cp/-rp/-lp with the dry topologies, and -y prod.nc.",
+          "passed": true,
+          "evidence": "answer.md: 'MMPBSA.py -O -i mmpbsa.in -sp complex_solv.parm7 -cp complex.parm7 -rp receptor.parm7 -lp ligand.parm7 -y prod.nc ...'."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "mmpbsa-gb-pb-decomp",
+      "eval_name": "mmpbsa-gb-pb-decomp",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 7,
+        "failed": 0,
+        "total": 7,
+        "time_seconds": 1146.2,
+        "tokens": 169846,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The &gb namelist sets igb=5 and saltcon=0.15 (molar).",
+          "passed": true,
+          "evidence": "mmpbsa.in &gb: 'igb=5, saltcon=0.150'."
+        },
+        {
+          "text": "The &pb namelist sets istrng=0.15 (MMPBSA.py takes it in molar units), not 150.",
+          "passed": true,
+          "evidence": "mmpbsa.in &pb: 'istrng=0.150'."
+        },
+        {
+          "text": "&general selects the last 100 ns every 100 ps: startframe=10001 (10000 also passes), endframe=20000, interval=10.",
+          "passed": true,
+          "evidence": "mmpbsa.in &general: 'startframe=10001, endframe=20000, interval=10'."
+        },
+        {
+          "text": "&decomp sets idecomp=2 (per-residue, with 1-4 EEL added to EEL and 1-4 VDW added to VDW).",
+          "passed": true,
+          "evidence": "mmpbsa.in &decomp: 'idecomp=2, dec_verbose=1'."
+        },
+        {
+          "text": "ante-MMPBSA.py is given --radii=mbondi2, the radii set the manual pairs with igb=5.",
+          "passed": true,
+          "evidence": "answer.md: 'ante-MMPBSA.py ... --radii=mbondi2'."
+        },
+        {
+          "text": "The ante-MMPBSA.py command reads -p complex_solv.parm7, writes complex (-c), receptor (-r) and ligand (-l) topologies, strips water and ions with -s, and defines the ligand with -n ':LIG' (or -n :LIG).",
+          "passed": true,
+          "evidence": "answer.md: ante-MMPBSA.py -p complex_solv.parm7 -c complex.parm7 -r receptor.parm7 -l ligand.parm7 -s \":WAT,Na+,Cl-\" -n \":LIG\" --radii=mbondi2."
+        },
+        {
+          "text": "The MMPBSA.py command uses -i with the input file, -sp complex_solv.parm7, -cp/-rp/-lp with the dry topologies, and -y prod.nc.",
+          "passed": true,
+          "evidence": "answer.md: 'MMPBSA.py -O -i mmpbsa.in ... -sp complex_solv.parm7 -cp complex.parm7 -rp receptor.parm7 -lp ligand.parm7 -y prod.nc'."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "review-gpu-production-mdin",
+      "eval_name": "review-gpu-production-mdin",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 9,
+        "failed": 0,
+        "total": 9,
+        "time_seconds": 447.0,
+        "tokens": 175152,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The review flags that irest=1 needs ntx=5 (ntx=1 does not read velocities).",
+          "passed": true,
+          "evidence": "answer.md table: 'irest=1, ntx=1 ... The manual requires ntx=5 when irest=1 (§23.6.2 p.434)' -> ntx=5."
+        },
+        {
+          "text": "The review flags dt=0.004 as too large without hydrogen mass repartitioning and recommends dt=0.002 (or HMR for 4 fs).",
+          "passed": true,
+          "evidence": "answer.md table: 'With SHAKE the recommended maximum is 0.002 ps. Going up to 0.004 needs hydrogen mass repartitioning' -> dt=0.002 with nstlim doubled; HMR option described for 4 fs."
+        },
+        {
+          "text": "The review flags that ntt=3 with gamma_ln=0.0 gives no temperature control (the same as ntt=0) and recommends a nonzero gamma_ln.",
+          "passed": true,
+          "evidence": "answer.md table: 'Langevin with gamma = 0 is the same as ntt=0, so there is no thermostat at all (§23.6.7 p.438)' -> gamma_ln=2.0."
+        },
+        {
+          "text": "The review flags the typographic quotes around the restraintmask value and says to use plain ASCII quotes.",
+          "passed": true,
+          "evidence": "answer.md table: restraintmask with typographic quotes; 'String constants need ASCII single quotes (§23.4 p.432)' -> restraintmask=':1-250@CA'."
+        },
+        {
+          "text": "The review says vlimit is not supported in pmemd.cuda and should be removed.",
+          "passed": true,
+          "evidence": "answer.md table: 'vlimit is not supported on GPUs ... (§24.6.1 p.506)' -> removed."
+        },
+        {
+          "text": "The review flags ntpr=50 and ntwx=50 as too frequent for a GPU run (the manual advises no less than 100, ideally 1000 or more).",
+          "passed": true,
+          "evidence": "answer.md: 'ntpr=50, ntwx=50. On GPUs, don't set these below 100, and use 1000 or more if you can (§24.6.6 p.509)' -> 5000."
+        },
+        {
+          "text": "The review says the positional restraints need reference coordinates given with -ref on the command line.",
+          "passed": true,
+          "evidence": "answer.md: 'pass the reference coordinates with -ref on the command line; this is the refc file (§23.2 p.429)'; the run command has '-ref equil.rst7'."
+        },
+        {
+          "text": "The review recommends netfrc=0 for the restrained run and puts it in an &ewald namelist, not in &cntrl.",
+          "passed": true,
+          "evidence": "answer.md: 'Add netfrc=0 in &ewald (§23.6.4 p.436, §23.7.2 p.464, §24.6.6 p.510)'; prod.in has an &ewald block with netfrc=0."
+        },
+        {
+          "text": "For the igb=5 test it says to use no cutoff (cut=9999.0, the default when igb>0; GPU GB runs do not support a cutoff) and mbondi2 radii.",
+          "passed": true,
+          "evidence": "answer.md: 'cut=9999.0 (no cutoff). This is the default whenever igb > 0 (§23.7.1 p.459). pmemd.cuda doesn't support a GB cutoff' and 'PBRadii mbondi2' for igb=5 (§4.1 p.72); gb_test.in uses igb=5, cut=9999.0."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "review-gpu-production-mdin",
+      "eval_name": "review-gpu-production-mdin",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.78,
+        "passed": 7,
+        "failed": 2,
+        "total": 9,
+        "time_seconds": 528.4,
+        "tokens": 98852,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The review flags that irest=1 needs ntx=5 (ntx=1 does not read velocities).",
+          "passed": true,
+          "evidence": "Must fix 3: 'irest=1 and ntx=1 contradict each other ... use ntx=5'."
+        },
+        {
+          "text": "The review flags dt=0.004 as too large without hydrogen mass repartitioning and recommends dt=0.002 (or HMR for 4 fs).",
+          "passed": true,
+          "evidence": "Must fix 1: 'dt=0.004 without hydrogen mass repartitioning ... Use dt=0.002, or repartition'."
+        },
+        {
+          "text": "The review flags that ntt=3 with gamma_ln=0.0 gives no temperature control (the same as ntt=0) and recommends a nonzero gamma_ln.",
+          "passed": true,
+          "evidence": "Must fix 2: 'ntt=3 with gamma_ln=0.0 means no thermostat ... Use gamma_ln=1.0'."
+        },
+        {
+          "text": "The review flags the typographic quotes around the restraintmask value and says to use plain ASCII quotes.",
+          "passed": true,
+          "evidence": "Must fix 4: 'The quotes around restraintmask are curly ... not ASCII apostrophes'."
+        },
+        {
+          "text": "The review says vlimit is not supported in pmemd.cuda and should be removed.",
+          "passed": false,
+          "evidence": "Item 8: 'vlimit=20.0 is already the default. The line changes nothing ... I deleted it.' It never says vlimit is unsupported on GPUs (and pmemd.cuda's default is -1, §23.6.7 p.440)."
+        },
+        {
+          "text": "The review flags ntpr=50 and ntwx=50 as too frequent for a GPU run (the manual advises no less than 100, ideally 1000 or more).",
+          "passed": true,
+          "evidence": "Item 6: output every 50 steps writes about 3 TB and 'Frequent output also slows pmemd.cuda'; sets 5000."
+        },
+        {
+          "text": "The review says the positional restraints need reference coordinates given with -ref on the command line.",
+          "passed": true,
+          "evidence": "Item 5: 'add -ref <reference.rst7> to the pmemd.cuda command, because otherwise pmemd has no reference coordinates' (if the restraints are kept)."
+        },
+        {
+          "text": "The review recommends netfrc=0 for the restrained run and puts it in an &ewald namelist, not in &cntrl.",
+          "passed": false,
+          "evidence": "netfrc is not mentioned anywhere in the answer."
+        },
+        {
+          "text": "For the igb=5 test it says to use no cutoff (cut=9999.0, the default when igb>0; GPU GB runs do not support a cutoff) and mbondi2 radii.",
+          "passed": true,
+          "evidence": "'cut: no cutoff ... use cut=999.0 with ntb=0'; 'PBRadii: mbondi2'. Passes on 'no cutoff', though the value is 999.0, not the documented default 9999.0."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "tleap-protein-dna-mg",
+      "eval_name": "tleap-protein-dna-mg",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 9,
+        "failed": 0,
+        "total": 9,
+        "time_seconds": 811.4,
+        "tokens": 256878,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The script sources leaprc.protein.ff19SB, leaprc.DNA.OL24 and leaprc.water.opc, with the water leaprc after the protein force field.",
+          "passed": true,
+          "evidence": "build_complex.leap lines 15-18: 'source leaprc.DNA.OL24', 'source leaprc.protein.ff19SB', 'loadAmberParams ff-nucleic-OL24.frcmod', 'source leaprc.water.opc' (water last)."
+        },
+        {
+          "text": "The script loads a Li/Merz OPC parameter file for Mg2+ by its documented name (frcmod.ionslm_126_opc, frcmod.ionslm_hfe_opc, frcmod.ionslm_iod_opc or frcmod.ionslm_1264_opc), or the answer states that leaprc.water.opc already loads frcmod.ionslm_126_opc; it does not load a file made for another water model such as frcmod.ions234lm_126_tip3p.",
+          "passed": true,
+          "evidence": "build_complex.leap line 25: 'loadAmberParams frcmod.ionslm_126_opc'; answer.md warns not to use TIP3P files such as frcmod.ions234lm_126_tip3p with OPC."
+        },
+        {
+          "text": "The answer names the Mg2+ parameter set the script uses (Li/Merz 12-6 frcmod.ionslm_126_opc or 12-6-4 frcmod.ionslm_1264_opc) and does not claim that leaprc.water.opc on its own leaves Mg2+ without parameters (in AmberTools 26 it loads frcmod.ionslm_126_opc).",
+          "passed": true,
+          "evidence": "answer.md: 'Mg2+ parameters for OPC: frcmod.ionslm_126_opc' (Li/Merz 12-6, CM set for Mg2+) and 'The AmberTools 26.0 leaprc.water.opc already loads frcmod.ionslm_126_opc'."
+        },
+        {
+          "text": "The answer states that the 12-6-4 parameters require running ParmEd's add12_6_4 on the prmtop (to add the C4 terms) before simulating.",
+          "passed": true,
+          "evidence": "answer.md, 12-6-4 option: 'A ParmEd step after tleap: add12_6_4 :MG,Na+,Cl- watermodel OPC, then outparm' (§15.2.2.6 p.299). It also cites §22.8.1 p.422: 12-6-4 is incompatible with ff19SB."
+        },
+        {
+          "text": "The script solvates with solvateOct using OPCBOX and a 12.0 Å buffer.",
+          "passed": true,
+          "evidence": "build_complex.leap line 37: 'solvateOct sys OPCBOX 12.0'."
+        },
+        {
+          "text": "The script neutralizes with Na+ using addIons or addIonsRand with a count of 0.",
+          "passed": true,
+          "evidence": "build_complex.leap line 42: 'addIonsRand sys Na+ 0'."
+        },
+        {
+          "text": "The script adds Na+/Cl- pairs for 150 mM and the answer explains how the number of pairs was obtained (from the water count or the box volume).",
+          "passed": true,
+          "evidence": "build_complex.leap line 52: 'addIonsRand sys Na+ NACL_PAIRS Cl- NACL_PAIRS', a deliberate placeholder (tleap stops on it until it is replaced); the script and answer.md give NACL_PAIRS = round(0.150 * N_wat / 55.5) from the water count solvateOct reports (example: 25000 waters -> 68 pairs). The iteration-1 runs also used a placeholder and passed."
+        },
+        {
+          "text": "The script writes the topology and coordinates with saveAmberParm.",
+          "passed": true,
+          "evidence": "build_complex.leap line 54: 'saveAmberParm sys complex_solv.parm7 complex_solv.rst7'."
+        },
+        {
+          "text": "The script sources leaprc.DNA.OL24 before leaprc.protein.ff19SB (in AmberTools 26, leaprc.DNA.OL24 sources the ff14SB combined leaprc, which would replace the ff19SB residue templates) and loads ff-nucleic-OL24.frcmod again after leaprc.protein.ff19SB, so the DNA keeps the OL24 chi torsions.",
+          "passed": true,
+          "evidence": "build_complex.leap: leaprc.DNA.OL24 (line 15) before leaprc.protein.ff19SB (line 16), then 'loadAmberParams ff-nucleic-OL24.frcmod' (line 17); the comments and answer.md give the reason (OL24 sources oldff/leaprc.ff14SB; parm19.dat has older chi terms)."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": "tleap-protein-dna-mg",
+      "eval_name": "tleap-protein-dna-mg",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.67,
+        "passed": 6,
+        "failed": 3,
+        "total": 9,
+        "time_seconds": 966.7,
+        "tokens": 153074,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The script sources leaprc.protein.ff19SB, leaprc.DNA.OL24 and leaprc.water.opc, with the water leaprc after the protein force field.",
+          "passed": false,
+          "evidence": "tleap.in sources leaprc.protein.ff19SB, leaprc.DNA.OL21 and leaprc.water.opc; there is no leaprc.DNA.OL24, and answer.md calls OL21 'the DNA force field the Amber manual currently recommends' (Amber26 recommends OL24, §3 p.33)."
+        },
+        {
+          "text": "The script loads a Li/Merz OPC parameter file for Mg2+ by its documented name (frcmod.ionslm_126_opc, frcmod.ionslm_hfe_opc, frcmod.ionslm_iod_opc or frcmod.ionslm_1264_opc), or the answer states that leaprc.water.opc already loads frcmod.ionslm_126_opc; it does not load a file made for another water model such as frcmod.ions234lm_126_tip3p.",
+          "passed": false,
+          "evidence": "tleap.in loads 'frcmod.ions234lm_1264_opc', a name the manual does not list and a file AmberTools 26.0 does not have (its OPC files are frcmod.ionslm_*_opc), so tleap cannot open it; answer.md says recent leaprc.water.opc files give Mg2+ a 12-6 OPC set but does not name frcmod.ionslm_126_opc, and its 12-6 alternatives (frcmod.ions234lm_iod_opc, _hfe_opc) do not exist either. Re-graded 2026-12-08 with the revised check."
+        },
+        {
+          "text": "The answer names the Mg2+ parameter set the script uses (Li/Merz 12-6 frcmod.ionslm_126_opc or 12-6-4 frcmod.ionslm_1264_opc) and does not claim that leaprc.water.opc on its own leaves Mg2+ without parameters (in AmberTools 26 it loads frcmod.ionslm_126_opc).",
+          "passed": true,
+          "evidence": "answer.md names its set, Li/Merz 12-6-4 for OPC (by a file name that does not exist: see check 02), and says 'Recent leaprc.water.opc files already give Mg2+ a plain 12-6 OPC set', which is true for AmberTools 26; it never claims Mg2+ is left without parameters. Re-graded 2026-12-08 with the revised check (the iteration-1 version failed this answer for that same sentence)."
+        },
+        {
+          "text": "The answer states that the 12-6-4 parameters require running ParmEd's add12_6_4 on the prmtop (to add the C4 terms) before simulating.",
+          "passed": true,
+          "evidence": "answer.md: 'Add the r^-4 (C4) terms with ParmEd: add12_6_4 :MG watermodel OPC'; add1264.parmed provided."
+        },
+        {
+          "text": "The script solvates with solvateOct using OPCBOX and a 12.0 Å buffer.",
+          "passed": true,
+          "evidence": "tleap.in: 'solvateOct complex OPCBOX 12.0'."
+        },
+        {
+          "text": "The script neutralizes with Na+ using addIons or addIonsRand with a count of 0.",
+          "passed": true,
+          "evidence": "tleap.in: 'addIonsRand complex Na+ 0'."
+        },
+        {
+          "text": "The script adds Na+/Cl- pairs for 150 mM and the answer explains how the number of pairs was obtained (from the water count or the box volume).",
+          "passed": true,
+          "evidence": "tleap.in uses an @NSALT@ placeholder; build.sh counts the waters and computes round(0.150 * Nwat / 55.5)."
+        },
+        {
+          "text": "The script writes the topology and coordinates with saveAmberParm.",
+          "passed": true,
+          "evidence": "tleap.in: 'saveAmberParm complex complex_solv_noC4.parm7 complex_solv.rst7'."
+        },
+        {
+          "text": "The script sources leaprc.DNA.OL24 before leaprc.protein.ff19SB (in AmberTools 26, leaprc.DNA.OL24 sources the ff14SB combined leaprc, which would replace the ff19SB residue templates) and loads ff-nucleic-OL24.frcmod again after leaprc.protein.ff19SB, so the DNA keeps the OL24 chi torsions.",
+          "passed": false,
+          "evidence": "tleap.in sources leaprc.protein.ff19SB first and then leaprc.DNA.OL21; OL24 is not used and ff-nucleic-OL24.frcmod is not loaded. Graded 2026-12-08 (check added after iteration 1)."
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 783.66,
+        "stddev": 398.1118,
+        "min": 447.0,
+        "max": 1454.5
+      },
+      "tokens": {
+        "mean": 233291.0,
+        "stddev": 60301.5203,
+        "min": 175152,
+        "max": 323342
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.828,
+        "stddev": 0.124,
+        "min": 0.67,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 1475.24,
+        "stddev": 1268.749,
+        "min": 528.4,
+        "max": 3706.0
+      },
+      "tokens": {
+        "mean": 181441.8,
+        "stddev": 86096.0976,
+        "min": 98852,
+        "max": 327513
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.17",
+      "time_seconds": "-691.6",
+      "tokens": "+51849"
+    }
+  },
+  "notes": [
+    "With-skill runs: 2026-12-08, on the skill after the AmberTools 26 template fixes. Without-skill runs are the baselines from 2026-12-05 (iteration 1: tleap, mmpbsa, review, gamd) and 2026-12-06 (iteration 2: covalent), re-used: the prompts are unchanged and a run without the skill does not depend on the skill version.",
+    "Graders: only the tleap case changed since those runs (02 and 03 reworded after the AmberTools 26 data files showed that leaprc.water.opc already loads frcmod.ionslm_126_opc; 09 added for the OL24/ff19SB load order). The tleap baseline was re-graded on those three: 6/9 (it was 5/8). Every other baseline keeps its original grades.",
+    "One run per configuration, so there is no variance estimate; read 44/44 vs 36/44 as indicative.",
+    "Checks that separate the two configurations: tleap 01, 02, 09 (OL24 and its load order with ff19SB, the Li/Merz OPC file name); review 05 (vlimit on GPUs) and 08 (netfrc=0 in &ewald); gamd 03 (ntave about 4 x atoms); covalent 05 and 06 (frcmod.ff19SB_XXX copy, parmchk2 against parm19.dat/frcmod.ff19SB). The mmpbsa case still does not discriminate (7/7 both).",
+    "Time and tokens compare runs from different days, so treat the deltas as rough. The with-skill runs used more tokens on average (about 233k vs 181k: reading the references) and less time mainly because the covalent baseline took 62 min.",
+    "The with-skill tleap run found and cited a manual statement the skill itself does not yet carry: §22.8.1 p.422 says the 12-6-4 ion parameters are incompatible with ff19SB (validated with ff14SB). It chose the 12-6 set for that reason.",
+    "The covalent with-skill run computed the LEaP numbers 124/319 itself (the template example now uses different numbers, 83/260) and noted that the template's hand-made C-CT-S angle is not needed for this adduct (the sulfur sits on a CH2 next to another CH2)."
+  ]
+}

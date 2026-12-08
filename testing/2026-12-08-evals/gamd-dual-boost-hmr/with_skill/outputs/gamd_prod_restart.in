@@ -1,0 +1,15 @@
+GaMD dual boost production restart (igamd=3, irest_gamd=1): reads gamd-restart.dat, runs production only
+ &cntrl
+  imin=0, irest=1, ntx=5,                    ! continue from the last restart file of the killed run (§23.6.2 p.434)
+  nstlim=65000000, dt=0.004,                 ! [set] 140,000,000 - steps already done (answer.md); 65,000,000 = example, last restart 300 ns in
+  ntc=2, ntf=2, tol=0.000001,                ! unchanged
+  ntb=1, cut=8.0, iwrap=1,                   ! unchanged
+  ntt=3, gamma_ln=2.0, temp0=300.0, ig=-1,   ! ig=-1 gives the restart a new random seed, as ntt=3 needs (§23.6.7 p.438-439)
+  ntpr=5000, ntwx=2500, ntwr=500000,         ! unchanged
+  ntxo=2, ioutfm=1,                          ! unchanged
+  igamd=3, iE=1, irest_gamd=1,               ! restart: reads gamd-restart.dat and sets ntcmd = nteb = 0 (§26.3.6 p.529)
+  ntave=375000,                              ! unchanged
+  ntcmdprep=750000, ntcmd=3000000,           ! unchanged; ntcmd and nteb are set to 0 by irest_gamd=1
+  ntebprep=750000, nteb=12000000,            ! unchanged
+  sigma0P=6.0, sigma0D=6.0,                  ! keep igamd, iE, sigma0P, sigma0D as in the first run, so the boost is the same
+ /

@@ -1,0 +1,16 @@
+Dual-boost GaMD, HMR 4 fs, NVT 300 K: 10 ns cMD + 50 ns GaMD equilibration + 500 ns production
+ &cntrl
+  imin = 0, irest = 1, ntx = 5,
+  nstlim = 140000000, dt = 0.004,
+  ntc = 2, ntf = 2,
+  ntb = 1, cut = 9.0, iwrap = 1,
+  ntt = 3, temp0 = 300.0, gamma_ln = 1.0, ig = -1,
+  ntpr = 2500, ntwx = 2500, ntwr = 250000,
+  ntxo = 2, ioutfm = 1,
+  igamd = 3, irest_gamd = 0,
+  iEP = 1, iED = 1,
+  sigma0P = 6.0, sigma0D = 6.0,
+  ntcmdprep = 500000, ntcmd = 2500000,
+  ntebprep = 500000, nteb = 12500000,
+  ntave = 500000,
+ /

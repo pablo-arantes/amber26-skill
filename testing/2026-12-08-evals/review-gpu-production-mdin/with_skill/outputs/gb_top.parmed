@@ -1,0 +1,3 @@
+strip :WAT,Na+,Cl- nobox
+changeRadii mbondi2
+outparm protein_gb.parm7

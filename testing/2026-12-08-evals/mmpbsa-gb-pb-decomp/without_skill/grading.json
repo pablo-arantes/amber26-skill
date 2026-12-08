@@ -1,0 +1,49 @@
+{
+  "expectations": [
+    {
+      "text": "The &gb namelist sets igb=5 and saltcon=0.15 (molar).",
+      "passed": true,
+      "evidence": "mmpbsa.in &gb: 'igb=5, saltcon=0.150'."
+    },
+    {
+      "text": "The &pb namelist sets istrng=0.15 (MMPBSA.py takes it in molar units), not 150.",
+      "passed": true,
+      "evidence": "mmpbsa.in &pb: 'istrng=0.150'."
+    },
+    {
+      "text": "&general selects the last 100 ns every 100 ps: startframe=10001 (10000 also passes), endframe=20000, interval=10.",
+      "passed": true,
+      "evidence": "mmpbsa.in &general: 'startframe=10001, endframe=20000, interval=10'."
+    },
+    {
+      "text": "&decomp sets idecomp=2 (per-residue, with 1-4 EEL added to EEL and 1-4 VDW added to VDW).",
+      "passed": true,
+      "evidence": "mmpbsa.in &decomp: 'idecomp=2, dec_verbose=1'."
+    },
+    {
+      "text": "ante-MMPBSA.py is given --radii=mbondi2, the radii set the manual pairs with igb=5.",
+      "passed": true,
+      "evidence": "answer.md: 'ante-MMPBSA.py ... --radii=mbondi2'."
+    },
+    {
+      "text": "The ante-MMPBSA.py command reads -p complex_solv.parm7, writes complex (-c), receptor (-r) and ligand (-l) topologies, strips water and ions with -s, and defines the ligand with -n ':LIG' (or -n :LIG).",
+      "passed": true,
+      "evidence": "answer.md: ante-MMPBSA.py -p complex_solv.parm7 -c complex.parm7 -r receptor.parm7 -l ligand.parm7 -s \":WAT,Na+,Cl-\" -n \":LIG\" --radii=mbondi2."
+    },
+    {
+      "text": "The MMPBSA.py command uses -i with the input file, -sp complex_solv.parm7, -cp/-rp/-lp with the dry topologies, and -y prod.nc.",
+      "passed": true,
+      "evidence": "answer.md: 'MMPBSA.py -O -i mmpbsa.in ... -sp complex_solv.parm7 -cp complex.parm7 -rp receptor.parm7 -lp ligand.parm7 -y prod.nc'."
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 0,
+    "total": 7,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "executor_duration_seconds": 1146.2,
+    "total_duration_seconds": 1146.2
+  }
+}

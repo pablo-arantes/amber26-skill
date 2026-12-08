@@ -1,0 +1,59 @@
+{
+  "expectations": [
+    {
+      "text": "The mdin sets igamd=3 (dual boost on the total potential energy and the dihedral energy).",
+      "passed": true,
+      "evidence": "gamd_dual.in line 10: 'igamd=3, iE=1, irest_gamd=0'."
+    },
+    {
+      "text": "The mdin uses dt=0.004 together with SHAKE on bonds to hydrogen (ntc=2 and ntf=2).",
+      "passed": true,
+      "evidence": "gamd_dual.in lines 4-5: 'dt=0.004', 'ntc=2, ntf=2'."
+    },
+    {
+      "text": "ntave is set to about four times the atom count (roughly 368,000 for 92,000 atoms; any value from 300,000 to 400,000 passes), not left at the 50,000 default.",
+      "passed": true,
+      "evidence": "gamd_dual.in line 11: 'ntave=375000' (4 x 92,000 = 368,000)."
+    },
+    {
+      "text": "ntcmdprep, ntcmd, ntebprep and nteb are each an exact multiple of the ntave value the mdin uses.",
+      "passed": true,
+      "evidence": "ntcmdprep=750000 (2 x 375000), ntcmd=3000000 (8x), ntebprep=750000 (2x), nteb=12000000 (32x)."
+    },
+    {
+      "text": "nstlim minus (ntcmd + nteb) is 125,000,000 steps, i.e. 500 ns of production at 4 fs.",
+      "passed": true,
+      "evidence": "nstlim=140000000; ntcmd + nteb = 15,000,000; 140,000,000 - 15,000,000 = 125,000,000 (500 ns at 4 fs)."
+    },
+    {
+      "text": "Temperature control is actually on: ntt is not 0, and if ntt=3 then gamma_ln is greater than 0 (ntt=3 with gamma_ln=0 means no thermostat).",
+      "passed": true,
+      "evidence": "gamd_dual.in line 7: 'ntt=3, gamma_ln=2.0, temp0=300.0'."
+    },
+    {
+      "text": "Velocities are read consistently: irest=1 is paired with ntx=5 (or irest=0 with ntx=1); never irest=1 with ntx=1.",
+      "passed": true,
+      "evidence": "gamd_dual.in line 3 and gamd_prod_restart.in line 3: 'irest=1, ntx=5'."
+    },
+    {
+      "text": "The restart advice uses irest_gamd=1 and names the gamd-restart.dat file written after the GaMD equilibration stage.",
+      "passed": true,
+      "evidence": "gamd_prod_restart.in: 'irest_gamd=1' ('reads gamd-restart.dat and sets ntcmd = nteb = 0', §26.3.6 p.529); answer.md: the file is written at the end of GaMD equilibration."
+    },
+    {
+      "text": "The run command uses pmemd.cuda with -p complex_solv.hmr.parm7 and -c equil.rst7.",
+      "passed": true,
+      "evidence": "answer.md: 'pmemd.cuda -O -i gamd_dual.in -o gamd.out -p complex_solv.hmr.parm7 -c equil.rst7 ...'."
+    }
+  ],
+  "summary": {
+    "passed": 9,
+    "failed": 0,
+    "total": 9,
+    "pass_rate": 1.0
+  },
+  "timing": {
+    "executor_duration_seconds": 649.3,
+    "total_duration_seconds": 649.3
+  }
+}

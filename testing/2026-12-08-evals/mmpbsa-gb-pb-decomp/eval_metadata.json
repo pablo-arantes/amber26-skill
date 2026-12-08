@@ -1,0 +1,13 @@
+{
+  "eval_name": "mmpbsa-gb-pb-decomp",
+  "prompt": "I have a 200 ns protein–ligand production run (prod.nc, one frame every 10 ps) with the solvated topology complex_solv.parm7: OPC water, Na+/Cl-, ligand residue LIG. Write me an MMPBSA.py input that does both GB (OBC2 model) and PB at 150 mM salt on the last 100 ns, one frame every 100 ps, with per-residue decomposition that adds the 1-4 electrostatic and vdW terms to EEL and VDW. Also give me the ante-MMPBSA.py command to make the dry complex, receptor and ligand topologies with the right radii, and the MMPBSA.py command line.",
+  "assertions": [
+    "The &gb namelist sets igb=5 and saltcon=0.15 (molar).",
+    "The &pb namelist sets istrng=0.15 (MMPBSA.py takes it in molar units), not 150.",
+    "&general selects the last 100 ns every 100 ps: startframe=10001 (10000 also passes), endframe=20000, interval=10.",
+    "&decomp sets idecomp=2 (per-residue, with 1-4 EEL added to EEL and 1-4 VDW added to VDW).",
+    "ante-MMPBSA.py is given --radii=mbondi2, the radii set the manual pairs with igb=5.",
+    "The ante-MMPBSA.py command reads -p complex_solv.parm7, writes complex (-c), receptor (-r) and ligand (-l) topologies, strips water and ions with -s, and defines the ligand with -n ':LIG' (or -n :LIG).",
+    "The MMPBSA.py command uses -i with the input file, -sp complex_solv.parm7, -cp/-rp/-lp with the dry topologies, and -y prod.nc."
+  ]
+}

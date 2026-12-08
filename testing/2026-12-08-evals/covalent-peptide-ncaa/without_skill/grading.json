@@ -1,0 +1,77 @@
+{
+  "expectations": [
+    {
+      "text": "The KAQ charges come from a RESP fit to a quantum-mechanical electrostatic potential of a capped model: ACE and NME on the backbone and a small group standing in for the cysteine on C3 (for example S-CH3), with the cap atoms removed from the final residue.",
+      "passed": true,
+      "evidence": "kaq_alpha/beta.gjf: HF/6-31G* opt (phi/psi frozen) + MK ESP of ACE-KAQ-NME with S-CH3 on C3; two-stage, two-conformation RESP (resp1.in/resp2.in); kaq_param.py assemble writes KAQ.mol2 with KAQ atoms only."
+    },
+    {
+      "text": "The charge derivation makes KAQ's own atoms (without the caps) sum to an integer net charge of 0, for example with residuegen NET_CHARGE 0, a respgen charge group or an equivalent constraint.",
+      "passed": true,
+      "evidence": "Caps fixed to their standard charges (sum 0), S fixed at the CYX SG charge -0.1081 and the methyl constrained to +0.1081, so KAQ sums to exactly 0 (answer.md, kaq_param.py)."
+    },
+    {
+      "text": "The backbone N, H, C and O charges of KAQ are fixed to the ff19SB values (N -0.4157, H 0.2719, C 0.5973, O -0.5679) or explicitly restrained to the parent protein force field's backbone charges.",
+      "passed": true,
+      "evidence": "kaq_param.py fixes KAQ N -0.4157, H 0.2719, C 0.5973, O -0.5679 (line 66)."
+    },
+    {
+      "text": "The KAQ library gives the C-alpha atom type XC, and the outputs change (or say to change) the CT that antechamber assigns; or, following the manual's other route, the C-alpha type is CX and no CMAP is applied to KAQ.",
+      "passed": true,
+      "evidence": "Atom types copied from the installed ff19SB LYS entry, C-alpha XC (fallback table: CA XC); applied to KAQ.mol2 before loadmol2."
+    },
+    {
+      "text": "With C-alpha type XC, the tleap input loads a copy of frcmod.ff19SB_XXX in which XXX is replaced by KAQ, after KAQ's own frcmod.",
+      "passed": false,
+      "evidence": "No frcmod.ff19SB_XXX: kaq_param.py cmap copies the LYS CMAP block of frcmod.ff19SB into frcmod.KAQ_cmap with KAQ as its residue (loaded before KAQ.lib). A CMAP is applied, but not the manual's file (LEU CMAP, §3.1.1 p.36)."
+    },
+    {
+      "text": "parmchk2 runs on KAQ with the Amber protein parameter files as its reference (-p parm19.dat, with or without -afrc frcmod.ff19SB, or -s parm10), not its default gaff.dat, and the resulting frcmod is loaded before loadPdb.",
+      "passed": false,
+      "evidence": "parmchk2 is never run. Missing terms come from the run's own script (kaq_param.py assemble: CT analogues looked up in the ff19SB parameter files). It avoids the GAFF default, but is untested code instead of the documented tool."
+    },
+    {
+      "text": "Cys145 is loaded as CYX (renamed in the PDB or given as CYX in a sequence), so it has no HG hydrogen at the link.",
+      "passed": true,
+      "evidence": "kaq_param.py prep-pdb renames A:CYS145 to CYX and strips hydrogens; check-prmtop verifies the CYX has no HG."
+    },
+    {
+      "text": "The protein and the peptide are in one LEaP unit before the bond command (one loadPdb of a PDB with a TER between the chains, or combine), and the two chains are not joined by a peptide bond.",
+      "passed": true,
+      "evidence": "One loadpdb of complex_amber.pdb with TER only between the two chains (prep-pdb)."
+    },
+    {
+      "text": "The bond command uses LEaP's sequential residue numbers, linking residue 124 atom SG (Cys145) to residue 319 atom C3 (peptide residue 9), or the outputs renumber the PDB first (for example with pdb4amber) and use the renumbered values consistently.",
+      "passed": true,
+      "evidence": "build_system.leap: bond mol.124.SG mol.319.C3 with the 1..N numbering explained; prep-pdb checks both numbers."
+    },
+    {
+      "text": "The tleap input sources leaprc.protein.ff19SB, loads KAQ's library or prep and frcmod files before loadPdb, sources leaprc.water.opc after the protein force field, runs check, solvates with OPCBOX, neutralizes with ions, and writes the topology with saveAmberParm.",
+      "passed": true,
+      "evidence": "build_system.leap: source leaprc.protein.ff19SB, source leaprc.water.opc, frcmod.KAQ, frcmod.KAQ_cmap, loadoff KAQ.lib, loadpdb, bond, check mol, solvateOct mol OPCBOX 12.0, addIonsRand Na+ 0 / Cl- 0, saveamberparm. Also uses 'charge', which the manual does not document."
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 2,
+    "total": 10,
+    "pass_rate": 0.8
+  },
+  "timing": {
+    "executor_duration_seconds": 3706.0,
+    "total_duration_seconds": 3706.0
+  },
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "05",
+        "reason": "Applies a LYS CMAP through its own copied frcmod block; the manual recommends frcmod.ff19SB_XXX (LEU CMAP) for modified residues. Functional if tleap reads it, but not the documented route."
+      },
+      {
+        "assertion": "06",
+        "reason": "Replaces parmchk2 by a home-made analogue search (CT for C8/2C/3C/XC). Unverified against real files (tested on mock files only)."
+      }
+    ],
+    "overall": "8/10. Charges, types, numbering and the build are right; the CMAP and missing-parameter steps use its own code instead of the manual's files and tools."
+  }
+}

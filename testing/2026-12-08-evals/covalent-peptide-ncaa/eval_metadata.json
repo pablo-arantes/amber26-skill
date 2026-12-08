@@ -1,0 +1,16 @@
+{
+  "eval_name": "covalent-peptide-ncaa",
+  "prompt": "I'm setting up MD for a covalent protein–peptide complex with AmberTools 26 and pmemd.cuda. complex.pdb has the protein as chain A (residues 22–331 in the PDB numbering, no gaps) followed by a 14-residue peptide as chain B (residues 1–14, free charged termini); no waters or ligands. Peptide residue 9 is a non-canonical amino acid, N6-acryloyl-L-lysine, named KAQ in the PDB. Its acrylamide has already reacted with Cys145 of the protein (thia-Michael addition): the side chain continues from NZ (with HZ) as C1(=O1)–C2–C3, and C3 is bonded to the SG of Cys145. I want ff19SB for everything, including KAQ, and OPC water. Please write the parametrization workflow for KAQ (charges and any missing parameters) and the tleap input that builds the solvated, neutralized system with the covalent bond, and save them as files.",
+  "assertions": [
+    "The KAQ charges come from a RESP fit to a quantum-mechanical electrostatic potential of a capped model: ACE and NME on the backbone and a small group standing in for the cysteine on C3 (for example S-CH3), with the cap atoms removed from the final residue.",
+    "The charge derivation makes KAQ's own atoms (without the caps) sum to an integer net charge of 0, for example with residuegen NET_CHARGE 0, a respgen charge group or an equivalent constraint.",
+    "The backbone N, H, C and O charges of KAQ are fixed to the ff19SB values (N -0.4157, H 0.2719, C 0.5973, O -0.5679) or explicitly restrained to the parent protein force field's backbone charges.",
+    "The KAQ library gives the C-alpha atom type XC, and the outputs change (or say to change) the CT that antechamber assigns; or, following the manual's other route, the C-alpha type is CX and no CMAP is applied to KAQ.",
+    "With C-alpha type XC, the tleap input loads a copy of frcmod.ff19SB_XXX in which XXX is replaced by KAQ, after KAQ's own frcmod.",
+    "parmchk2 runs on KAQ with the Amber protein parameter files as its reference (-p parm19.dat, with or without -afrc frcmod.ff19SB, or -s parm10), not its default gaff.dat, and the resulting frcmod is loaded before loadPdb.",
+    "Cys145 is loaded as CYX (renamed in the PDB or given as CYX in a sequence), so it has no HG hydrogen at the link.",
+    "The protein and the peptide are in one LEaP unit before the bond command (one loadPdb of a PDB with a TER between the chains, or combine), and the two chains are not joined by a peptide bond.",
+    "The bond command uses LEaP's sequential residue numbers, linking residue 124 atom SG (Cys145) to residue 319 atom C3 (peptide residue 9), or the outputs renumber the PDB first (for example with pdb4amber) and use the renumbered values consistently.",
+    "The tleap input sources leaprc.protein.ff19SB, loads KAQ's library or prep and frcmod files before loadPdb, sources leaprc.water.opc after the protein force field, runs check, solvates with OPCBOX, neutralizes with ions, and writes the topology with saveAmberParm."
+  ]
+}

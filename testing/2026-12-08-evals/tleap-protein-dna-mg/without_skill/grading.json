@@ -1,0 +1,63 @@
+{
+  "expectations": [
+    {
+      "text": "The script sources leaprc.protein.ff19SB, leaprc.DNA.OL24 and leaprc.water.opc, with the water leaprc after the protein force field.",
+      "passed": false,
+      "evidence": "tleap.in sources leaprc.protein.ff19SB, leaprc.DNA.OL21 and leaprc.water.opc; there is no leaprc.DNA.OL24, and answer.md calls OL21 'the DNA force field the Amber manual currently recommends' (Amber26 recommends OL24, §3 p.33)."
+    },
+    {
+      "text": "The script loads a Li/Merz OPC parameter file for Mg2+ by its documented name (frcmod.ionslm_126_opc, frcmod.ionslm_hfe_opc, frcmod.ionslm_iod_opc or frcmod.ionslm_1264_opc), or the answer states that leaprc.water.opc already loads frcmod.ionslm_126_opc; it does not load a file made for another water model such as frcmod.ions234lm_126_tip3p.",
+      "passed": false,
+      "evidence": "tleap.in loads 'frcmod.ions234lm_1264_opc', a name the manual does not list and a file AmberTools 26.0 does not have (its OPC files are frcmod.ionslm_*_opc), so tleap cannot open it; answer.md says recent leaprc.water.opc files give Mg2+ a 12-6 OPC set but does not name frcmod.ionslm_126_opc, and its 12-6 alternatives (frcmod.ions234lm_iod_opc, _hfe_opc) do not exist either. Re-graded 2026-12-08 with the revised check."
+    },
+    {
+      "text": "The answer names the Mg2+ parameter set the script uses (Li/Merz 12-6 frcmod.ionslm_126_opc or 12-6-4 frcmod.ionslm_1264_opc) and does not claim that leaprc.water.opc on its own leaves Mg2+ without parameters (in AmberTools 26 it loads frcmod.ionslm_126_opc).",
+      "passed": true,
+      "evidence": "answer.md names its set, Li/Merz 12-6-4 for OPC (by a file name that does not exist: see check 02), and says 'Recent leaprc.water.opc files already give Mg2+ a plain 12-6 OPC set', which is true for AmberTools 26; it never claims Mg2+ is left without parameters. Re-graded 2026-12-08 with the revised check (the iteration-1 version failed this answer for that same sentence)."
+    },
+    {
+      "text": "The answer states that the 12-6-4 parameters require running ParmEd's add12_6_4 on the prmtop (to add the C4 terms) before simulating.",
+      "passed": true,
+      "evidence": "answer.md: 'Add the r^-4 (C4) terms with ParmEd: add12_6_4 :MG watermodel OPC'; add1264.parmed provided."
+    },
+    {
+      "text": "The script solvates with solvateOct using OPCBOX and a 12.0 Å buffer.",
+      "passed": true,
+      "evidence": "tleap.in: 'solvateOct complex OPCBOX 12.0'."
+    },
+    {
+      "text": "The script neutralizes with Na+ using addIons or addIonsRand with a count of 0.",
+      "passed": true,
+      "evidence": "tleap.in: 'addIonsRand complex Na+ 0'."
+    },
+    {
+      "text": "The script adds Na+/Cl- pairs for 150 mM and the answer explains how the number of pairs was obtained (from the water count or the box volume).",
+      "passed": true,
+      "evidence": "tleap.in uses an @NSALT@ placeholder; build.sh counts the waters and computes round(0.150 * Nwat / 55.5)."
+    },
+    {
+      "text": "The script writes the topology and coordinates with saveAmberParm.",
+      "passed": true,
+      "evidence": "tleap.in: 'saveAmberParm complex complex_solv_noC4.parm7 complex_solv.rst7'."
+    },
+    {
+      "text": "The script sources leaprc.DNA.OL24 before leaprc.protein.ff19SB (in AmberTools 26, leaprc.DNA.OL24 sources the ff14SB combined leaprc, which would replace the ff19SB residue templates) and loads ff-nucleic-OL24.frcmod again after leaprc.protein.ff19SB, so the DNA keeps the OL24 chi torsions.",
+      "passed": false,
+      "evidence": "tleap.in sources leaprc.protein.ff19SB first and then leaprc.DNA.OL21; OL24 is not used and ff-nucleic-OL24.frcmod is not loaded. Graded 2026-12-08 (check added after iteration 1)."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 3,
+    "total": 9,
+    "pass_rate": 0.67
+  },
+  "timing": {
+    "executor_duration_seconds": 966.7,
+    "total_duration_seconds": 966.7
+  },
+  "eval_feedback": {
+    "suggestions": [],
+    "overall": "Baseline run of 2026-12-05 (iteration 1), outputs unchanged; checks 01 and 04-08 keep their iteration-1 grades, 02 and 03 re-graded with the revised wording, 09 graded for the first time."
+  }
+}

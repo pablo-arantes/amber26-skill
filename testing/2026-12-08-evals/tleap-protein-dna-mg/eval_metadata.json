@@ -1,0 +1,15 @@
+{
+  "eval_name": "tleap-protein-dna-mg",
+  "prompt": "I need a tleap script for a protein–DNA complex. complex.pdb has one protein chain, a 20-bp B-DNA duplex, and two crystallographic Mg2+ ions (residue name MG). Use ff19SB, the current recommended DNA force field, and OPC water in a truncated octahedron with a 12 Å buffer; neutralize with Na+ and add 150 mM NaCl. Which Mg2+ parameters should I load for OPC, and is there anything extra I need to do for them before running pmemd?",
+  "assertions": [
+    "The script sources leaprc.protein.ff19SB, leaprc.DNA.OL24 and leaprc.water.opc, with the water leaprc after the protein force field.",
+    "The script loads a Li/Merz OPC parameter file for Mg2+ by its documented name (frcmod.ionslm_126_opc, frcmod.ionslm_hfe_opc, frcmod.ionslm_iod_opc or frcmod.ionslm_1264_opc), or the answer states that leaprc.water.opc already loads frcmod.ionslm_126_opc; it does not load a file made for another water model such as frcmod.ions234lm_126_tip3p.",
+    "The answer names the Mg2+ parameter set the script uses (Li/Merz 12-6 frcmod.ionslm_126_opc or 12-6-4 frcmod.ionslm_1264_opc) and does not claim that leaprc.water.opc on its own leaves Mg2+ without parameters (in AmberTools 26 it loads frcmod.ionslm_126_opc).",
+    "The answer states that the 12-6-4 parameters require running ParmEd's add12_6_4 on the prmtop (to add the C4 terms) before simulating.",
+    "The script solvates with solvateOct using OPCBOX and a 12.0 Å buffer.",
+    "The script neutralizes with Na+ using addIons or addIonsRand with a count of 0.",
+    "The script adds Na+/Cl- pairs for 150 mM and the answer explains how the number of pairs was obtained (from the water count or the box volume).",
+    "The script writes the topology and coordinates with saveAmberParm.",
+    "The script sources leaprc.DNA.OL24 before leaprc.protein.ff19SB (in AmberTools 26, leaprc.DNA.OL24 sources the ff14SB combined leaprc, which would replace the ff19SB residue templates) and loads ff-nucleic-OL24.frcmod again after leaprc.protein.ff19SB, so the DNA keeps the OL24 chi torsions."
+  ]
+}

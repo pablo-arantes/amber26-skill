@@ -1,0 +1,27 @@
+# residuegen input for KAQ (route A). Run by parametrize_kaq.sh fit: residuegen KAQ_residuegen.in   (manual 16.4.3 p.339)
+# Keywords as in the manual's example (manual 16.4.3 p.339). ATOM_TYPE_SET, the type column of SEP_BOND and the
+# third SEP_BOND line come from $AMBERHOME/dat/antechamber/residuegen_sample.dat (AmberTools 26), not from the
+# manual, which says SEP_BOND "must show up no more than two times". Route B (KAQ_resp.dat, KAQ.mainchain) gives the
+# same charges with the manual's programs one by one.
+#INPUT_FILE: ac file from the Gaussian output (parametrize_kaq.sh fit)
+INPUT_FILE      KAQ_capped.ac
+#ATOM_TYPE_SET: Amber atom types, as for a modified residue (manual 16.1.1 p.329)
+ATOM_TYPE_SET   amber
+#CONF_NUM: one conformation; for more, concatenate their esp files into ESP_FILE (manual 16.4.3 p.339)
+CONF_NUM        1
+ESP_FILE        KAQ_capped.esp
+#SEP_BOND: residue atom, cap atom, type (1 N-terminal side, -1 C-terminal side, 0 neither)
+#          ACE cap at N, NME cap at C, S-CH3 (stands for Cys145) at the link atom C3
+SEP_BOND        N    CY    1
+SEP_BOND        C    NT   -1
+SEP_BOND        C3   SQ    0
+#NET_CHARGE: KAQ without its caps; the acrylamide adduct is a neutral amide
+NET_CHARGE      0
+#ATOM_CHARGE: backbone charges fixed to the ff19SB values in amino19.lib (the manual's example has N -0.4175)
+ATOM_CHARGE     N   -0.4157
+ATOM_CHARGE     H    0.2719
+ATOM_CHARGE     C    0.5973
+ATOM_CHARGE     O   -0.5679
+PREP_FILE:      KAQ.prepin
+RESIDUE_FILE_NAME:      KAQ.res
+RESIDUE_SYMBOL:         KAQ

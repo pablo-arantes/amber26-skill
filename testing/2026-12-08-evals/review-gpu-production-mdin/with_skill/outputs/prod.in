@@ -1,0 +1,14 @@
+Production, NPT, 2 fs, regular (non-HMR) topology, pmemd.cuda
+ &cntrl
+  imin=0, irest=1, ntx=5,               ! irest=1 needs ntx=5 (manual 23.6.2 p.434)
+  nstlim=500000000, dt=0.002,           ! 1 us; 0.002 = SHAKE maximum without HMR (23.6.6 p.437)
+  ntc=2, ntf=2, cut=9.0,                ! (23.6.9 p.442, 23.7.1 p.458-459)
+  ntb=2, ntp=1, barostat=2, pres0=1.0,  ! MC barostat, preferred for NPT on GPUs (23.6.8 p.441, 24.6.6 p.510)
+  ntt=3, gamma_ln=2.0, temp0=300.0, ig=-1,   ! [choice] 2-5 ps-1; gamma_ln=0 means no thermostat (23.6.7 p.438, p.440)
+  ntr=1, restraint_wt=0.5, restraintmask=':1-250@CA',   ! [choice] ASCII quotes (23.4 p.432); run with -ref (23.2 p.429)
+  ntpr=5000, ntwx=5000, ntwr=100000,    ! [choice] every 10 ps; GPU: not below 100, ideally 1000+ (24.6.6 p.509)
+  ioutfm=1, iwrap=1,                    ! NetCDF trajectory; wrap into the primary box (23.6.3 p.435)
+ /
+ &ewald
+  netfrc=0,                             ! set with ntr=1 (23.6.4 p.436, 23.7.2 p.464, 24.6.6 p.510)
+ /
