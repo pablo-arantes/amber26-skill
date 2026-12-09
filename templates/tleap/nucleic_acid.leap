@@ -23,7 +23,9 @@ source leaprc.water.opc            # after the solute force fields (§3 p.33-34)
 # Mg2+ is residue MG, atom MG in atomic_ions.lib; map other PDB names with addPdbResMap/addPdbAtomMap (§14.6.8-14.6.9 p.263-264).
 # [choice] 12-6 set, loaded explicitly (the same file leaprc.water.opc loads):
 # loadAmberParams frcmod.ionslm_126_opc
-# [choice] 12-6-4 set (§3.8 p.59-60): it replaces the 12-6 Na+ and Cl- too, so give all ion residues to ParmEd:
+# [choice] 12-6-4 set (§3.8 p.59-60). Not with ff19SB: the manual says 12-6-4 parameters are incompatible
+#   with ff19SB (developed and validated with ff14SB; ProPrep skips them for ff19SB, §22.8.1 p.422), so with
+#   a protein use the 12-6 set. It replaces the 12-6 Na+ and Cl- too, so give all ion residues to ParmEd:
 #   add12_6_4 :MG,Na+,Cl- watermodel OPC, then outparm (§15.2.2.6 p.299, §15.2.2.38 p.315). PME only (§23.7.1 p.460).
 #   The Panteva et al. C4 terms for nucleic acids are recommended there, but the manual names no file for them (§3.8 p.60).
 # loadAmberParams frcmod.ionslm_1264_opc

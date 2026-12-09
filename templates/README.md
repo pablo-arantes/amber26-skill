@@ -22,7 +22,7 @@ Reference Manual (`§section p.page`, PDF page of Amber26.pdf), so each value ca
 | File | What it is | Engine |
 |---|---|---|
 | `tleap/protein_ligand.leap` | ff19SB + OPC + GAFF2 complex; the dry MMPBSA.py topologies then come from ante-MMPBSA.py (command at the end of the file) | tleap |
-| `tleap/nucleic_acid.leap` | DNA (OL24) or RNA (OL3), optionally with protein, in the load order the AmberTools 26 files need; Li/Merz Mg2+ options (12-6, 12-6-4) | tleap |
+| `tleap/nucleic_acid.leap` | DNA (OL24) or RNA (OL3), optionally with protein, in the load order the AmberTools 26 files need; Li/Merz Mg2+ options (12-6; 12-6-4 only without ff19SB, §22.8.1 p.422) | tleap |
 | `tleap/check_topology.parmed` | ParmEd checks of a nucleic_acid.leap build: ff19SB alpha-carbon type, OL24 DG chi, ff19SB sulfur LJ, Mg2+ parameters (prints only) | parmed |
 | `tleap/membrane.leap` | packmol-memgen command lines plus the by-hand LIPID21 LEaP step | packmol-memgen, tleap |
 | `covalent_ncaa/` | peptide with a non-canonical residue whose side chain is bonded to a protein Cys, all ff19SB: capped-model RESP (residuegen, or respgen/resp/prepgen), C-alpha type XC, parmchk2 against the ff19SB files with an XC type file (`XC.parmchk`) and a value for the C-CT-S link angle it cannot estimate, CMAP copy, LEaP build with `bond`, ParmEd checks; `covalent_ncaa/README.md` gives the steps and what is not in the manual | antechamber, residuegen, parmchk2, tleap, parmed |
