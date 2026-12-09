@@ -699,7 +699,7 @@
     "One run per configuration, so there is no variance estimate; read 44/44 vs 36/44 as indicative.",
     "Checks that separate the two configurations: tleap 01, 02, 09 (OL24 and its load order with ff19SB, the Li/Merz OPC file name); review 05 (vlimit on GPUs) and 08 (netfrc=0 in &ewald); gamd 03 (ntave about 4 x atoms); covalent 05 and 06 (frcmod.ff19SB_XXX copy, parmchk2 against parm19.dat/frcmod.ff19SB). The mmpbsa case still does not discriminate (7/7 both).",
     "Time and tokens compare runs from different days, so treat the deltas as rough. The with-skill runs used more tokens on average (about 233k vs 181k: reading the references) and less time mainly because the covalent baseline took 62 min.",
-    "The with-skill tleap run found and cited a manual statement the skill itself does not yet carry: §22.8.1 p.422 says the 12-6-4 ion parameters are incompatible with ff19SB (validated with ff14SB). It chose the 12-6 set for that reason.",
+    "The with-skill tleap run found and cited a manual statement that SKILL.md did not carry at the time of this run: §22.8.1 p.422 says the 12-6-4 ion parameters are incompatible with ff19SB (validated with ff14SB). It chose the 12-6 set for that reason.",
     "The covalent with-skill run computed the LEaP numbers 124/319 itself (the template example now uses different numbers, 83/260) and noted that the template's hand-made C-CT-S angle is not needed for this adduct (the sulfur sits on a CH2 next to another CH2)."
   ]
 }

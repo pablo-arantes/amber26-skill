@@ -206,6 +206,9 @@ them when you use them.
   residue MG, atom MG, type Mg2+ in `atomic_ions.lib`. The 12-6 normal usage set is the manual's
   choice for normal MD; the 12-6-4 set (`frcmod.ionslm_1264_opc`, also replaces Na+/Cl-) needs ParmEd
   `add12_6_4` with all ion residues in one mask, PME only (§3.8 p.59-60, §15.2.2.6 p.299, §23.7.1 p.460).
+  Not with ff19SB or ff15ipq: the manual says 12-6-4 parameters are incompatible with them (developed
+  and validated with ff14SB; ProPrep skips them for these force fields, §22.8.1 p.422). §3.8 does not
+  say so, so mention it. Proteins with nucleic acids need ff19SB (§3 p.33): use a 12-6 set there.
 - LEaP documents 49 commands (§14.6); there is no `charge` command in the manual. `#` comments are
   allowed after commands (§14.7 p.280).
 - Ions: `addIonsRand` needs solvent already present (§14.6.6 p.263), so add Mg2+ or other ions with it
